@@ -93,7 +93,7 @@ export function WaysToUse() {
 		<section
 			aria-labelledby="install-title"
 			className={styles.section}
-			id="install"
+			id="integration-options"
 		>
 			<div className={`site-container ${styles.inner}`}>
 				<div className={styles.intro}>

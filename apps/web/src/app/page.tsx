@@ -19,7 +19,7 @@ const EYEBROW_CLASS =
 const DISPLAY_FONT_CLASS = "font-[family-name:var(--font-bricolage)]";
 const SECTION_HEADING_CLASS = `${DISPLAY_FONT_CLASS} text-[clamp(3rem,6vw,6rem)] font-[780] leading-[0.93] tracking-[-0.055em] max-[640px]:text-[3.2rem]`;
 const SURFACE_COPY_CLASS = "leading-[1.75] text-[#60708a]";
-const HOME_TITLE = "Blobz — SVG Avatar Generator for React & shadcn";
+const HOME_TITLE = "Blobz | SVG Avatar Generator for React & shadcn";
 const HOME_DESCRIPTION =
 	"Generate expressive default avatars from user IDs. Blobz is an open-source SVG avatar library with React components, shadcn blocks and customizable brand colors.";
 

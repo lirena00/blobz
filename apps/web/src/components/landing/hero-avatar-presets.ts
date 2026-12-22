@@ -7,6 +7,8 @@ export interface HeroAvatarValue {
 	readonly palette: AvatarPalette;
 }
 
+export const PERSONAL_AVATAR_PALETTE = ["#e8f7ff", "#38bdf8"] as const;
+
 // The light Mint, Peach, Plum, Lemon, and Sky presets from /create.
 export const HERO_AVATAR_PRESETS = [
 	{
