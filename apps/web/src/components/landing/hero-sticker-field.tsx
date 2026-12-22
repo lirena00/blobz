@@ -1,19 +1,14 @@
-"use client";
-
 import { Avatar } from "@blobz/react";
 import type { CSSProperties } from "react";
 
 import styles from "@/app/personalized-hero.module.css";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
-import { PERSONAL_AVATAR_PALETTE } from "./hero-avatar-presets";
-import { DEFAULT_HOME_NAME, useLandingName } from "./landing-name";
 
 interface Sticker {
 	readonly color: string;
 	readonly compact?: readonly [x: number, y: number];
 	readonly mobile?: readonly [x: number, y: number];
 	readonly name: string;
-	readonly personalize?: boolean;
 	readonly position: readonly [x: number, y: number];
 	readonly rotation: number;
 	readonly size: number;
@@ -32,7 +27,6 @@ const STICKERS: readonly Sticker[] = [
 		compact: [15, 17],
 		mobile: [18, 15.5],
 		name: DEMO_PEOPLE.janakiAmmal,
-		personalize: true,
 		position: [19, 18],
 		rotation: -12,
 		size: 147,
@@ -176,15 +170,28 @@ function StickerOutline({
 	readonly radius: number;
 }) {
 	return (
-		<filter height="140%" id={id} width="140%" x="-20%" y="-20%">
+		<filter height="170%" id={id} width="170%" x="-35%" y="-35%">
 			<feMorphology
 				in="SourceAlpha"
 				operator="dilate"
-				radius={radius}
+				radius={radius * 0.75}
 				result="edge"
 			/>
+			<feGaussianBlur
+				in="edge"
+				result="roundedEdge"
+				stdDeviation={radius * 0.25}
+			/>
+			<feComponentTransfer in="roundedEdge" result="outlineAlpha">
+				<feFuncA intercept={-2} slope={8} type="linear" />
+			</feComponentTransfer>
 			<feFlood floodColor="white" result="white" />
-			<feComposite in="white" in2="edge" operator="in" result="outline" />
+			<feComposite
+				in="white"
+				in2="outlineAlpha"
+				operator="in"
+				result="outline"
+			/>
 			<feMerge>
 				<feMergeNode in="outline" />
 				<feMergeNode in="SourceGraphic" />
@@ -194,9 +201,6 @@ function StickerOutline({
 }
 
 export function HeroStickerField() {
-	const { name } = useLandingName();
-	const personalName = name.trim() || DEFAULT_HOME_NAME;
-
 	return (
 		<>
 			<svg aria-hidden="true" className={styles.filterDefinitions}>
@@ -207,12 +211,7 @@ export function HeroStickerField() {
 			</svg>
 			<div aria-hidden="true" className={styles.stickerField}>
 				{STICKERS.map((sticker) => {
-					const personalized =
-						sticker.personalize === true && name.trim().length > 0;
-					const seed = personalized ? personalName : getFirstName(sticker.name);
-					const color = personalized
-						? PERSONAL_AVATAR_PALETTE[1]
-						: sticker.color;
+					const seed = getFirstName(sticker.name);
 					return (
 						<div
 							className={styles.sticker}
@@ -225,7 +224,7 @@ export function HeroStickerField() {
 								className={styles.stickerAvatar}
 								frame="square"
 								name={seed}
-								palette={["transparent", color]}
+								palette={["transparent", sticker.color]}
 								size="100%"
 							/>
 							<span className={styles.stickerName}>{seed}</span>
