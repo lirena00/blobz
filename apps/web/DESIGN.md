@@ -1,123 +1,112 @@
 ---
 name: Blobz
-description: A playful, approachable avatar playground for developers.
+description: A dark interface for trying and installing expressive SVG avatars.
 colors:
-  sky: "#38bdf8"
-  sky-text: "#0369a1"
-  ink-navy: "#0b1830"
-  cloud: "#f9fdff"
-  white: "#ffffff"
-  slate: "#60708a"
-  sky-soft: "#e8f7ff"
-  line: "#d8eef9"
-  code-background: "#071426"
-  code-surface: "#0b1b2e"
-  code-text: "#c7eaff"
-  control-primary: "oklch(0.205 0 0)"
+  background: "#181819"
+  foreground: "#f1efec"
+  card: "#202021"
+  popover: "#252526"
+  muted: "#242425"
+  muted-foreground: "#aaa8a5"
+  primary: "#ebe8e3"
+  primary-foreground: "#1b1a19"
+  secondary: "#282829"
+  accent: "#303031"
+  border: "#343435"
+  input: "#464647"
+  ring: "#a4c7ed"
+  code: "#151516"
+  code-panel: "#27282b"
+  sticker-edge: "#faf8f4"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "clamp(3.25rem, 5.5vw, 5.25rem)"
-    fontWeight: 800
-    lineHeight: 0.98
+    fontFamily: "Inter, sans-serif"
+    fontSize: "clamp(2rem, 4vw, 3.25rem)"
+    fontWeight: 600
+    lineHeight: 1.1
     letterSpacing: "-0.04em"
+  section:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "clamp(1.75rem, 2.6vw, 2.25rem)"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.035em"
   body:
     fontFamily: "Inter, sans-serif"
-    fontSize: "1rem"
+    fontSize: "0.9375rem"
     fontWeight: 400
     lineHeight: 1.5
+  control:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+  label:
+    fontFamily: "Inter, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
   code:
     fontFamily: "Geist Mono, monospace"
-    fontSize: "0.8rem"
+    fontSize: "0.8125rem"
     lineHeight: 1.85
 rounded:
-  control: "1.625rem"
-  snippet: "1rem"
-  dock: "1.25rem"
-  avatar-card: "1.75rem"
   pill: "999px"
+  snippet: "1rem"
+  panel: "1.5rem"
 spacing:
   compact: "0.5rem"
   standard: "1rem"
   generous: "1.5rem"
-  section-mobile: "4rem"
 components:
   button-primary:
-    backgroundColor: "{colors.control-primary}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.control}"
-    padding: "0 1rem"
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.primary-foreground}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.25rem"
     height: "2.75rem"
-  avatar-card:
-    rounded: "{rounded.avatar-card}"
-    padding: "1.6rem 1.75rem 2rem"
   code-panel:
-    backgroundColor: "{colors.code-surface}"
-    textColor: "{colors.code-text}"
-    rounded: "{rounded.snippet}"
+    backgroundColor: "{colors.code-panel}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.panel}"
 ---
 
 # Design System: Blobz
 
 ## Overview
 
-**Creative North Star: "The Avatar Playground"**
+The avatar stickers frame a compact introduction to Blobz. The visitor can open the playground, read the docs, copy an install command and try a name. That name carries into the profile, social card, activity and chat examples.
 
-Playful, approachable, and developer-friendly. Expressive avatar characters provide the personality; clear technical controls support trying, copying, and integrating them. This record captures the existing implementation, with emphasis on the landing page.
-
-**Key Characteristics:**
-- Pale sky surfaces with dark, high-weight headings.
-- Rounded controls and layered avatar cards.
-- A floating translucent navigation bar.
-- A dark installation section with readable code.
+- Warm charcoal surfaces and off-white controls
+- Inter for interface text and Geist Mono for code
+- Colorful avatars with a light sticker edge
 
 ## Colors
 
-Sky supplies the bright accent, Ink Navy anchors headings, Cloud holds the page, and Slate supports secondary copy. Sky Text is the darker accent used for small text. White and Sky Soft separate cards and quiet regions; Line defines their boundaries.
-
-The installation section uses Code Background, Code Surface, and Code Text. Avatar palettes may introduce additional colors without redefining the interface palette. Shared shadcn controls use semantic CSS variables from `packages/ui/src/styles/globals.css`; their default primary is neutral rather than the landing page's sky accent.
-
-Documentation has its own light/dark overrides in `src/index.css`. Those values are evidence of that surface, not a request to apply its theme to the landing page.
+The shared dark palette lives in `packages/ui/src/styles/globals.css`. The web app adds code surfaces, links and sticker edges in `src/index.css`. Use semantic Tailwind utilities for these roles. The documentation uses the same dark palette as the rest of the site.
 
 ## Typography
 
-Bricolage Grotesque carries the display headings and wordmark. Inter is the active body and control family. Geist Mono carries code; Geist Sans is loaded but is not the global body font.
-
-The hero uses the display role above, with a centered two-line heading on desktop and a balanced heading that wraps naturally below 900px. Body descriptions use relaxed leading around 1.7. Eyebrows are small, bold, uppercase, and tracked in supporting sections.
+Inter carries the wordmark, headings, controls and body text. Use the `section-title` utility for section headings. Reserve Geist Mono for commands, code and technical values.
 
 ## Layout
 
-The shared container is `min(78rem, calc(100% - var(--site-gutter) * 2))`, centered. The gutter is 1rem, reduced to 0.5rem below 640px. In the hero, sixteen avatar stickers surround the centered copy and installation tabs. A smaller subset frames the content below 900px. The avatar preview sits at the bottom of the section, and the sticker composition stays fixed as the page scrolls normally. Installation columns stack below 820px.
-
-The landing page alternates spacious pale sections with a dark installation area. Avatar interaction and integration examples are real product demonstrations.
+The content container spans up to 68rem with fluid side gutters. At 1024px and above, the brand and actions flank a centered navigation pill. Below that width the menu moves into a dropdown and five stickers form a row above the headline. The documentation sidebar and table of contents account for the sticky header height.
 
 ## Elevation & Depth
 
-Observed depth combines tonal separation, soft shadows, and a translucent floating header. The header uses an inset white highlight plus `0 14px 40px rgb(14 87 120 / 10%)`, with 18px backdrop blur. Avatar cards use `0 18px 42px rgb(14 87 120 / 9%)`. Code panels rely on borders and tonal changes.
+Use `shadow-float` for the navigation, install panel and avatar trigger. The previews use a subtle tint from the selected palette.
 
 ## Shapes
 
-Controls and navigation are strongly rounded. Avatar cards use the larger card radius; the interaction dock is slightly tighter. Thin cool borders distinguish pale surfaces. Avatar frames remain user-selectable: circle, rounded, or square.
+Use pills for actions and navigation, 1rem corners for snippets and 1.5rem corners for larger panels. The sticker outlines follow the silhouette of each avatar.
 
 ## Components
 
-Buttons are compact and confident, with clear primary and secondary choices. The shared primary uses semantic primary colors, rounded corners, a focus ring, and a subtle active displacement. Landing interactions commonly maintain a 2.75rem minimum height.
-
-Inputs use rounded borders and a visible focus ring. The hero's name input is integrated into a white dock rather than presented as an isolated form card. Invalid and disabled states come from the shared components.
-
-Navigation floats in a translucent pill. Desktop links give way to a menu below 640px; the wordmark hides below 380px. Preserve keyboard focus visibility and the reduced-transparency treatment.
-
-The signature hero demonstration is a field of colorful avatars with white sticker outlines. Individual stickers tilt and reveal their names on hover. The name preview expands from its pill into a larger pastel card with a name input.
-
-Code panels have a filename or command header, copy action, scrollable monospace body, and a documentation link. Integration tabs distinguish React, shadcn, and the hosted API.
-
-Motion uses short state transitions, commonly 150–220ms. Reduced-motion styles remove animation and active transforms. Hover-only enhancements are restricted to fine pointers where implemented.
+The `site-action` utility sets the size and press feedback for links. The hero leads with Playground and Docs. The hero, integration examples and documentation share Fumadocs installation tabs. The package manager defaults to npm and follows the last selection. The hero also includes an Agent prompt. The name preview expands from its trigger and keeps the editor close to the original position.
 
 ## Do's and Don'ts
 
-- Do keep avatar expression and technical controls readable together.
-- Do preserve the confirmed Sky, Ink Navy, Cloud, and Slate palette roles.
-- Do preserve working inputs, integration tabs, copy/download actions, and links.
-- Do retain visible focus and reduced-motion behavior.
-- Don't treat missing documentation as permission to replace the existing identity.
-- Don't apply changes to documentation, studio, dashboard, or registry components as part of the landing-page task.
+- Keep the name preview at the bottom of the hero.
+- Use the shared theme for interface colors.
+- Keep keyboard focus visible and respect reduced motion.
+- Avoid placing stickers over text or controls.
+- Avoid using avatar palette values for interface text.

@@ -5,7 +5,7 @@
 .section {
 	padding-block: 2.5rem;
 	scroll-margin-top: 7rem;
-	border-top: 1px solid #d8eef9;
+	border-top: 1px solid var(--border);
 }
 
 .section:first-child {
@@ -15,18 +15,18 @@
 
 .section h2 {
 	margin-bottom: 1.2rem;
-	font-family: var(--font-bricolage);
-	font-size: clamp(1.65rem, 3vw, 2.2rem);
-	font-weight: 750;
+
+	font-size: 1.5rem;
+	font-weight: 600;
 	line-height: 1.15;
 	letter-spacing: -0.04em;
 }
 
 .section p,
 .section li {
-	font-size: 0.975rem;
+	font-size: 0.9375rem;
 	line-height: 1.85;
-	color: #52647c;
+	color: var(--muted-foreground);
 }
 
 .section ul {
@@ -45,17 +45,17 @@
 }
 
 .section a {
-	color: #0369a1;
+	color: var(--link);
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
 
 .section a:hover {
-	color: #0b1830;
+	color: var(--foreground);
 }
 
 .section a:focus-visible {
-	outline: 2px solid #0284c7;
+	outline: 2px solid var(--ring);
 	outline-offset: 3px;
 	border-radius: 2px;
 }

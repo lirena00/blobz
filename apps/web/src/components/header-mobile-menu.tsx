@@ -14,19 +14,23 @@ import Link from "next/link";
 
 import { authClient } from "@/lib/auth-client";
 import { GITHUB_REPOSITORY_URL } from "@/lib/site";
-import styles from "./header.module.css";
+import type { NavItem } from "./header";
 
-export function HeaderMobileMenu() {
+export function HeaderMobileMenu({
+	items,
+}: {
+	readonly items: readonly NavItem[];
+}) {
 	const { data: session } = authClient.useSession();
 
 	return (
-		<div className={styles.mobileNavigation}>
+		<div className="lg:hidden">
 			<DropdownMenu>
 				<DropdownMenuTrigger
 					render={
 						<Button
 							aria-label="Open navigation menu"
-							className={styles.menuTrigger}
+							className="size-11 rounded-full bg-card"
 							size="icon-lg"
 							type="button"
 							variant="ghost"
@@ -37,21 +41,24 @@ export function HeaderMobileMenu() {
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					align="end"
-					className={styles.mobileMenu}
+					className="min-w-52 rounded-2xl p-2"
 					sideOffset={12}
 				>
 					<DropdownMenuGroup>
+						{items.map(({ href, label }) => (
+							<DropdownMenuItem
+								className="min-h-11"
+								key={label}
+								render={<Link href={href} />}
+							>
+								{label}
+							</DropdownMenuItem>
+						))}
 						<DropdownMenuItem
 							className="min-h-11"
-							render={<Link href={{ pathname: "/docs" }} />}
+							render={<Link href="/#install" />}
 						>
-							Docs
-						</DropdownMenuItem>
-						<DropdownMenuItem
-							className="min-h-11"
-							render={<Link href="/create" />}
-						>
-							Playground
+							Add to your app
 						</DropdownMenuItem>
 						<DropdownMenuItem
 							className="min-h-11"

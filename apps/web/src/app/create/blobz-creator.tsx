@@ -246,13 +246,11 @@ export function BlobzCreator() {
 		<main className="blobz-creator min-h-screen bg-background px-4 pt-28 pb-20 text-foreground sm:px-6 sm:pt-32">
 			<div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
 				<header className="grid max-w-4xl gap-3">
-					<p className="font-bold text-muted-foreground text-xs uppercase tracking-[0.18em]">
+					<p className="font-medium text-muted-foreground text-xs">
 						Blobz creator
 					</p>
-					<h1 className="text-balance font-[780] font-[family-name:var(--font-bricolage)] text-4xl leading-[0.98] tracking-[-0.05em] sm:text-6xl">
-						Make the face that fits.
-					</h1>
-					<p className="max-w-2xl text-pretty text-base text-muted-foreground leading-7">
+					<h1 className="section-title">Make the face that fits.</h1>
+					<p className="max-w-2xl text-pretty text-muted-foreground text-sm leading-6">
 						Start with any string for a stable, repeatable identity, or switch
 						to Build my own and choose every feature yourself. Everything
 						updates live and stays ready to export.
