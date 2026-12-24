@@ -18,6 +18,7 @@ import {
 	useCallback,
 	useEffect,
 	useEffectEvent,
+	useId,
 	useRef,
 	useState,
 } from "react";
@@ -85,6 +86,7 @@ function ScrambledName({ name }: { readonly name: string }) {
 }
 
 export function HeroAvatarDemo() {
+	const nameInputId = useId();
 	const { name, setName } = useLandingName();
 	const deckRef = useRef<HTMLElement | null>(null);
 	const animationsRef = useRef<Animation[]>([]);
@@ -380,7 +382,7 @@ export function HeroAvatarDemo() {
 			<div className={styles.dock}>
 				<FieldGroup className={styles.nameRow}>
 					<Field orientation="horizontal">
-						<FieldLabel className={styles.inputLabel} htmlFor="hero-name">
+						<FieldLabel className={styles.inputLabel} htmlFor={nameInputId}>
 							Your name
 						</FieldLabel>
 						<InputGroup className={styles.nameInput}>
@@ -388,7 +390,7 @@ export function HeroAvatarDemo() {
 								autoCapitalize="none"
 								autoComplete="off"
 								enterKeyHint="done"
-								id="hero-name"
+								id={nameInputId}
 								maxLength={42}
 								name="name"
 								onChange={handleNameChange}
