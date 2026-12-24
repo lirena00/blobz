@@ -1,25 +1,39 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import { BookOpenIcon, HouseIcon } from "lucide-react";
-import { DocsNavTitle } from "@/components/docs/docs-nav-title";
+import { BookOpenIcon, BotIcon, FileTextIcon } from "lucide-react";
+import { AGENT_SKILLS } from "./agent-skills";
 
 export const docsLayoutOptions = (): BaseLayoutProps => ({
 	links: [
-		{
-			icon: <HouseIcon aria-hidden="true" />,
-			text: "Home",
-			type: "main",
-			url: "/",
-		},
 		{
 			icon: <BookOpenIcon aria-hidden="true" />,
 			text: "Introduction",
 			type: "main",
 			url: "/docs",
 		},
+		{
+			icon: <BotIcon aria-hidden="true" />,
+			items: AGENT_SKILLS.map(({ label, path }) => ({
+				external: true,
+				text: label,
+				url: path,
+			})),
+			text: "Agent skills",
+			type: "menu",
+		},
+		{
+			external: true,
+			icon: <FileTextIcon aria-hidden="true" />,
+			text: "llms.txt",
+			type: "main",
+			url: "/llms.txt",
+		},
 	],
 	nav: {
-		title: <DocsNavTitle />,
+		title: "Documentation",
 		url: "/docs",
+	},
+	searchToggle: {
+		full: { className: "h-10 rounded-full bg-fd-card px-3" },
 	},
 	themeSwitch: {
 		enabled: false,

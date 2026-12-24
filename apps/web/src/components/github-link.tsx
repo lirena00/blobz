@@ -1,8 +1,53 @@
-import type { SVGProps } from "react";
+import { Sparkle, Star } from "lucide-react";
+import { Suspense, type SVGProps } from "react";
 
 import { GITHUB_REPOSITORY_URL } from "@/lib/site";
 
-import styles from "./header.module.css";
+const STAR_COUNT_PATTERN = /"stargazerCount":\s*(\d+)/;
+const STAR_CACHE_SECONDS = 3600;
+const GITHUB_TIMEOUT_MS = 3000;
+const repositoryPath = new URL(GITHUB_REPOSITORY_URL).pathname;
+
+async function getStarCount(): Promise<number | null> {
+	const options = {
+		next: { revalidate: STAR_CACHE_SECONDS },
+		signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
+	};
+
+	try {
+		const response = await fetch(
+			`https://api.github.com/repos${repositoryPath}`,
+			options
+		);
+		if (response.ok) {
+			const data: unknown = await response.json();
+			if (
+				data &&
+				typeof data === "object" &&
+				"stargazers_count" in data &&
+				typeof data.stargazers_count === "number" &&
+				Number.isSafeInteger(data.stargazers_count) &&
+				data.stargazers_count >= 0
+			) {
+				return data.stargazers_count;
+			}
+			return null;
+		}
+
+		if (response.status !== 403 && response.status !== 429) {
+			return null;
+		}
+
+		const page = await fetch(GITHUB_REPOSITORY_URL, options);
+		if (!page.ok) {
+			return null;
+		}
+		const count = STAR_COUNT_PATTERN.exec(await page.text())?.[1];
+		return count ? Number(count) : null;
+	} catch {
+		return null;
+	}
+}
 
 export function MdiGithub(props: SVGProps<SVGSVGElement>) {
 	return (
@@ -23,16 +68,48 @@ export function MdiGithub(props: SVGProps<SVGSVGElement>) {
 	);
 }
 
-export function GitHubLink() {
+function RepositoryLink({ stars }: { readonly stars: number | null }) {
 	return (
 		<a
-			aria-label="Blobz on GitHub"
-			className={styles.githubLink}
+			aria-label={
+				stars === null
+					? "Blobz on GitHub"
+					: `Star Blobz on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`
+			}
+			className="group inline-flex h-11 min-w-11 items-center justify-center gap-2.5 rounded-full bg-card px-3 text-muted-foreground text-xl transition-[background-color,color,transform] duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:text-foreground motion-safe:active:scale-[0.97] motion-reduce:transition-none"
 			href={GITHUB_REPOSITORY_URL}
 			rel="noopener noreferrer"
 			target="_blank"
 		>
-			<MdiGithub aria-hidden="true" />
+			<MdiGithub aria-hidden="true" className="size-5" />
+			{stars !== null && (
+				<>
+					<span aria-hidden="true" className="h-4 w-px bg-input" />
+					<span className="inline-flex items-center gap-1.5 font-medium text-foreground text-sm tabular-nums">
+						<span
+							aria-hidden="true"
+							className="relative size-5 text-muted-foreground transition-colors duration-150 group-hover:text-github-star group-focus-visible:text-github-star group-active:text-github-star motion-reduce:transition-none"
+						>
+							<Star className="size-5 fill-transparent transition-[fill,transform] duration-200 ease-(--ease-out) group-hover:fill-current group-focus-visible:fill-current group-active:fill-current motion-safe:group-hover:rotate-12 motion-safe:group-hover:scale-110 motion-reduce:transition-none" />
+							<Sparkle className="absolute -top-1 -right-1 size-2 scale-0 fill-current opacity-0 transition-[transform,opacity] duration-200 ease-(--ease-out) motion-safe:group-hover:scale-100 motion-safe:group-hover:opacity-100" />
+							<Sparkle className="absolute -bottom-0.5 -left-1 size-1.5 scale-0 fill-current opacity-0 transition-[transform,opacity] duration-200 ease-(--ease-out) motion-safe:group-hover:scale-100 motion-safe:group-hover:opacity-100" />
+						</span>
+						{stars.toLocaleString("en-US")}
+					</span>
+				</>
+			)}
 		</a>
+	);
+}
+
+async function RepositoryStars() {
+	return <RepositoryLink stars={await getStarCount()} />;
+}
+
+export function GitHubLink() {
+	return (
+		<Suspense fallback={<RepositoryLink stars={null} />}>
+			<RepositoryStars />
+		</Suspense>
 	);
 }

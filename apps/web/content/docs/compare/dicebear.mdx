@@ -1,0 +1,42 @@
+---
+title: Blobz vs DiceBear
+description: Explore style options, local rendering and hosted image URLs.
+---
+
+<AvatarComparison source="dicebear" />
+
+**Choose DiceBear** for a range of illustration styles. **Choose Blobz** for a consistent look across your product and control over individual expressions.
+
+## Style range or a consistent cast?
+
+[DiceBear’s style catalog](https://www.dicebear.com/styles/) covers hand-drawn portraits, pixel art, robots and more. The example above uses [Lorelei by Lisa Wischofsky](https://www.dicebear.com/styles/lorelei/). Each style has its own options and [license](https://www.dicebear.com/licenses/). Check the style you intend to ship.
+
+Blobz uses one family of illustrated faces. Set a background and body color, then pin individual features such as the eyes or mouth. The seed fills in the rest. That works well in a team directory where every member should look distinct but still belong to the same product.
+
+| Use case | DiceBear | Blobz |
+| --- | --- | --- |
+| Offer several visual styles | Pick a style and configure its options. | Vary shape, expression, crop and colors within the blob style. |
+| Render locally | Use [the JS library](https://www.dicebear.com/integrations/js-library/) with a style definition. | Use `@blobz/avatar-core` or `@blobz/react`. |
+| Embed a hosted image | Use the [versioned HTTP API](https://www.dicebear.com/integrations/http-api/). | Use a [paid endpoint](/docs/api) with an approved origin and a monthly allowance. |
+| Build a profile interface | Put the output into your own UI. | Use [ready-made shadcn components](/docs/components) for fallbacks, groups and team lists. |
+
+## Keep a brand color and vary the expression
+
+This example fixes the palette and the eye style across a team. The seed still picks the shape, mouth and other details.
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar
+  name={user.id}
+  palette={["#eef9ff", "#38bdf8"]}
+  choices={{ eyeI: 6 }}
+  frame="circle"
+  size={48}
+  alt={user.name}
+/>
+```
+
+See [generated customization](/docs/react/generated-customization) for the available features. For a site that relies on public image URLs, check the hosted setup before switching.
+
+[Move from a DiceBear URL or local generator](/docs/migrate/dicebear).

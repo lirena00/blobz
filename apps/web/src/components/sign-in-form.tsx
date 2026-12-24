@@ -40,13 +40,9 @@ export default function SignInForm({
 	return (
 		<div className="flex flex-col gap-8">
 			<div className="flex flex-col gap-3">
-				<p className="font-extrabold text-sky-600 text-xs uppercase tracking-[0.16em]">
-					API account
-				</p>
-				<h1 className="text-balance font-[780] font-[family-name:var(--font-bricolage)] text-4xl tracking-[-0.045em] sm:text-5xl">
-					Your API account starts here.
-				</h1>
-				<p className="max-w-md text-pretty text-muted-foreground leading-7">
+				<p className="font-medium text-link text-xs">API account</p>
+				<h1 className="section-title">Your API account starts here.</h1>
+				<p className="max-w-md text-pretty text-muted-foreground text-sm leading-6">
 					Continue with Google to create an account or manage your hosted image
 					endpoint, approved origins, billing, and monthly usage.
 				</p>

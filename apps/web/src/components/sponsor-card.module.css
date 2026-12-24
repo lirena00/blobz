@@ -6,20 +6,19 @@
 	width: 100%;
 	min-height: 8.5rem;
 	padding: 1.3rem;
-	color: white;
+	color: var(--foreground);
 	text-decoration: none;
-	background: #0b1830;
-	border: 1px solid rgb(255 255 255 / 12%);
+	background: var(--card);
+	border: 1px solid var(--border);
 	border-radius: 1.35rem;
-	box-shadow: 0 20px 50px rgb(11 24 48 / 14%);
+
 	transition:
 		transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
-		box-shadow 180ms ease,
 		border-color 180ms ease;
 }
 
 .card:focus-visible {
-	outline: 2px solid #0ea5e9;
+	outline: 2px solid var(--ring);
 	outline-offset: 3px;
 }
 
@@ -43,14 +42,14 @@
 .arrow {
 	width: 1rem;
 	height: 1rem;
-	color: #7dd3fc;
+	color: var(--foreground);
 }
 
 .invite {
 	gap: 0.8rem;
 	font-size: 0.82rem;
 	line-height: 1.45;
-	color: #b6c6d8;
+	color: var(--muted-foreground);
 }
 
 .avatar {
@@ -60,8 +59,8 @@
 	width: 2.55rem;
 	height: 2.55rem;
 	padding: 0.15rem;
-	background: rgb(255 255 255 / 95%);
-	border: 1px solid rgb(125 211 252 / 45%);
+	background: var(--secondary);
+	border: 1px solid var(--border);
 	border-radius: 0.8rem;
 }
 
@@ -84,8 +83,8 @@
 
 @media (hover: hover) and (pointer: fine) {
 	.card:hover {
-		border-color: rgb(125 211 252 / 35%);
-		box-shadow: 0 26px 58px rgb(11 24 48 / 20%);
+		border-color: var(--input);
+
 		transform: translateY(-2px);
 	}
 }

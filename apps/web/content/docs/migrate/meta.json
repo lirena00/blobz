@@ -1,0 +1,9 @@
+{
+  "title": "Migration guides",
+  "icon": "migrate",
+  "pages": [
+    "shadcn",
+    "dicebear",
+    "boring-avatars"
+  ]
+}

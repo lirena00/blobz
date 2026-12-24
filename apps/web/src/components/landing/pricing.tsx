@@ -18,6 +18,7 @@ import {
 import { ArrowRight, Code2, Component, Globe2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import segmented from "../segmented-tabs.module.css";
 import styles from "./pricing.module.css";
 
 const PLANS = [
@@ -41,14 +42,14 @@ type Cadence = (typeof CADENCES)[number];
 
 function FreeCard() {
 	return (
-		<Card className="h-full gap-6 border-sky-100 bg-white py-7 shadow-[0_18px_50px_rgb(14_116_168_/_6%)]">
-			<CardHeader className="gap-4">
-				<span className="grid size-12 place-items-center rounded-2xl bg-sky-100 text-sky-700">
-					<Code2 aria-hidden="true" className="size-6" />
+		<Card className="h-full gap-5 rounded-3xl border-0 bg-card py-6 shadow-none ring-0">
+			<CardHeader className="gap-3">
+				<span className="grid size-9 place-items-center rounded-xl bg-accent text-foreground">
+					<Code2 aria-hidden="true" className="size-5" />
 				</span>
 				<div className="flex flex-wrap items-center gap-2">
 					<CardTitle>
-						<h3 className="font-[760] font-[family-name:var(--font-bricolage)] text-2xl tracking-[-0.04em]">
+						<h3 className="font-semibold text-xl tracking-tight">
 							Free toolkit
 						</h3>
 					</CardTitle>
@@ -56,18 +57,16 @@ function FreeCard() {
 				</div>
 			</CardHeader>
 			<CardContent className="flex flex-1 flex-col gap-5">
-				<p className="font-[780] font-[family-name:var(--font-bricolage)] text-[3.5rem] leading-none tracking-[-0.06em]">
-					$0
-				</p>
-				<p className="text-[#60708a] text-sm leading-6">
+				<p className="font-semibold text-4xl tracking-tight">$0</p>
+				<p className="text-muted-foreground text-sm leading-6">
 					Generate unlimited avatars in your app. No account or image requests.
 				</p>
-				<div className="mt-auto grid gap-3 border-sky-100 border-t pt-5 text-sm">
+				<div className="mt-auto grid gap-3 border-border border-t pt-5 text-sm">
 					<Link
-						className="group flex items-center gap-2 font-semibold text-[#0b1830] hover:text-sky-700"
+						className="group flex items-center gap-2 font-semibold text-foreground hover:text-link"
 						href="/docs/react"
 					>
-						<Code2 aria-hidden="true" className="size-4 text-sky-600" />
+						<Code2 aria-hidden="true" className="size-4 text-link" />
 						React package
 						<ArrowRight
 							aria-hidden="true"
@@ -75,10 +74,10 @@ function FreeCard() {
 						/>
 					</Link>
 					<Link
-						className="group flex items-center gap-2 font-semibold text-[#0b1830] hover:text-sky-700"
+						className="group flex items-center gap-2 font-semibold text-foreground hover:text-link"
 						href="/docs/components"
 					>
-						<Component aria-hidden="true" className="size-4 text-sky-600" />
+						<Component aria-hidden="true" className="size-4 text-link" />
 						Ready-to-use shadcn components
 						<ArrowRight
 							aria-hidden="true"
@@ -90,7 +89,7 @@ function FreeCard() {
 			<CardFooter>
 				<Link
 					className={buttonVariants({
-						className: "w-full justify-between",
+						className: "w-full justify-between rounded-full",
 						size: "lg",
 						variant: "outline",
 					})}
@@ -114,17 +113,15 @@ function PaidCard({
 	const price = cadence === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 	return (
 		<Card
-			className={`h-full gap-6 py-7 ${plan.featured ? "border-sky-300 bg-[linear-gradient(145deg,#e0f5ff,#fff_70%)] shadow-[0_24px_70px_rgb(14_165_233_/_12%)]" : "border-sky-100 bg-white shadow-[0_18px_50px_rgb(14_116_168_/_6%)]"}`}
+			className={`h-full gap-5 rounded-3xl border-0 py-6 shadow-none ring-0 ${plan.featured ? "bg-code-panel" : "bg-card"}`}
 		>
-			<CardHeader className="gap-4">
-				<span
-					className={`grid size-12 place-items-center rounded-2xl ${plan.featured ? "bg-sky-500 text-white" : "bg-sky-100 text-sky-700"}`}
-				>
-					<Globe2 aria-hidden="true" className="size-6" />
+			<CardHeader className="gap-3">
+				<span className="grid size-9 place-items-center rounded-xl bg-accent text-foreground">
+					<Globe2 aria-hidden="true" className="size-5" />
 				</span>
 				<div className="flex flex-wrap items-center gap-2">
 					<CardTitle>
-						<h3 className="font-[760] font-[family-name:var(--font-bricolage)] text-2xl tracking-[-0.04em]">
+						<h3 className="font-semibold text-xl tracking-tight">
 							{plan.name}
 						</h3>
 					</CardTitle>
@@ -134,30 +131,30 @@ function PaidCard({
 				</div>
 			</CardHeader>
 			<CardContent className="flex flex-1 flex-col gap-5">
-				<p
-					className={`${styles.price} font-[family-name:var(--font-bricolage)] tabular-nums`}
-				>
-					<strong className="font-[780] text-[clamp(2.7rem,4vw,3.5rem)] leading-none tracking-[-0.06em]">
+				<p className={`${styles.price} tabular-nums`}>
+					<strong className="font-semibold text-4xl tracking-tight">
 						{price}
 					</strong>
-					<span className="ml-2 text-[#60708a] text-sm">
+					<span className="ml-2 text-muted-foreground text-sm">
 						/ {cadence === "yearly" ? "year" : "month"}
 					</span>
 				</p>
-				<p className="text-[#60708a] text-sm leading-6">
+				<p className="text-muted-foreground text-sm leading-6">
 					A hosted image URL for every user. No file storage needed.
 				</p>
-				<div className="mt-auto border-sky-100 border-t pt-5">
-					<strong className="font-[780] font-[family-name:var(--font-bricolage)] text-3xl tracking-[-0.05em]">
+				<div className="mt-auto border-border border-t pt-5">
+					<strong className="font-semibold text-xl tracking-tight">
 						{plan.requests}
 					</strong>
-					<span className="ml-2 text-[#60708a] text-sm">requests / month</span>
+					<span className="ml-2 text-muted-foreground text-sm">
+						requests / month
+					</span>
 				</div>
 			</CardContent>
 			<CardFooter>
 				<Link
 					className={buttonVariants({
-						className: "w-full justify-between",
+						className: "w-full justify-between rounded-full",
 						size: "lg",
 					})}
 					href={`/dashboard?billing=${cadence}`}
@@ -183,40 +180,37 @@ export function Pricing() {
 	return (
 		<section
 			aria-labelledby="api-pricing-title"
-			className="site-container scroll-mt-20 bg-[#f7fcff] pt-24 pb-28 max-[640px]:pt-16 max-[640px]:pb-20"
+			className="site-container scroll-mt-24 border-t pt-16 sm:pt-20"
 			id="api"
 		>
 			<div>
 				<Tabs
-					className={styles.tabs}
 					data-has-switched={hasSwitched}
 					onValueChange={handleBillingChange}
 					value={billing}
 				>
-					<div className="flex flex-wrap items-end justify-between gap-8">
+					<div className="flex flex-wrap items-center justify-between gap-5">
 						<div>
-							<p className="mb-4 font-[850] text-[0.72rem] text-sky-600 uppercase tracking-[0.17em]">
-								Pricing
-							</p>
-							<h2
-								className="max-w-[48rem] font-[780] font-[family-name:var(--font-bricolage)] text-[clamp(3rem,6vw,6rem)] leading-[0.93] tracking-[-0.055em] max-[640px]:text-[3.2rem]"
-								id="api-pricing-title"
-							>
-								Pay for the URL,
-								<br />
-								not the avatar.
+							<h2 className="section-title" id="api-pricing-title">
+								Pay for the URL, not the avatar.
 							</h2>
 						</div>
 						<TabsList
 							aria-label="Billing period"
-							className={styles.billingList}
-							data-billing={billing}
+							className={`${segmented.list} min-h-12 w-full max-w-[22rem] border bg-card [--tab-count:2]`}
 						>
-							<span aria-hidden="true" className={styles.indicator} />
-							<TabsTrigger value="monthly">Monthly</TabsTrigger>
-							<TabsTrigger value="yearly">
+							<TabsTrigger
+								className="text-[0.8125rem] max-[380px]:text-xs"
+								value="monthly"
+							>
+								Monthly
+							</TabsTrigger>
+							<TabsTrigger
+								className="text-[0.8125rem] max-[380px]:text-xs"
+								value="yearly"
+							>
 								Yearly{" "}
-								<span className="rounded-full bg-sky-100 px-2 py-0.5 font-bold text-[0.68rem] text-sky-800">
+								<span className="rounded-full bg-accent px-2 py-0.5 font-medium text-[0.68rem] text-foreground max-[380px]:px-1">
 									2 months free
 								</span>
 							</TabsTrigger>
@@ -224,7 +218,7 @@ export function Pricing() {
 					</div>
 					{CADENCES.map((cadence) => (
 						<TabsContent
-							className={`${styles.panel} mt-10 gap-5 min-[1100px]:grid-cols-3 min-[640px]:grid-cols-2`}
+							className={`${styles.panel} mt-8 gap-4 md:grid-cols-3`}
 							key={cadence}
 							value={cadence}
 						>
@@ -235,7 +229,7 @@ export function Pricing() {
 						</TabsContent>
 					))}
 				</Tabs>
-				<p className="mt-7 text-center text-[#60708a] text-sm">
+				<p className="mt-6 text-center text-muted-foreground text-sm">
 					Hosted plans include 5 approved origins and no overage charges.
 				</p>
 			</div>

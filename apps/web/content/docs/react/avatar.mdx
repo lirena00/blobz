@@ -28,7 +28,7 @@ import { Avatar } from "@blobz/react";
 The seed accepts a `string` or `number`. Blobz converts it to a string, trims it, and lowercases it before hashing. These produce the same avatar:
 
 ```tsx
-<Avatar name="Janaki" />
+<Avatar name="Ada Lovelace" />
 <Avatar name="  ADA LOVELACE  " />
 ```
 
@@ -57,7 +57,7 @@ All normal image props except `src`, `width`, `height`, `children`, and `alt` ar
 
 Numeric sizes also set intrinsic `width` and `height` HTML attributes. CSS lengths such as `"3rem"`, `"100%"`, and `"clamp(3rem, 8vw, 6rem)"` are applied through inline style instead.
 
-## Ref forwarding in React 19
+## Ref forwarding
 
 `Avatar` accepts `ref` as a normal prop and forwards it to the image element:
 

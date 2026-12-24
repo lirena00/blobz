@@ -1,33 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import {
-	Bricolage_Grotesque,
-	Geist,
-	Geist_Mono,
-	Inter,
-} from "next/font/google";
+import { Geist_Mono, Inter } from "next/font/google";
 import Script from "next/script";
 
 import "../index.css";
 import { cn } from "@blobz/ui/lib/utils";
+import { GitHubLink } from "@/components/github-link";
 import Header from "@/components/header";
 import Providers from "@/components/providers";
 import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
-const geistSans = Geist({
-	subsets: ["latin"],
-	variable: "--font-geist-sans",
-});
-
 const geistMono = Geist_Mono({
 	subsets: ["latin"],
 	variable: "--font-geist-mono",
-});
-
-const bricolageGrotesque = Bricolage_Grotesque({
-	subsets: ["latin"],
-	variable: "--font-bricolage",
 });
 
 export const metadata: Metadata = {
@@ -69,7 +55,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
 	initialScale: 1,
 	interactiveWidget: "resizes-content",
-	themeColor: "#38bdf8",
+	themeColor: "#181819",
 	viewportFit: "cover",
 	width: "device-width",
 };
@@ -86,9 +72,7 @@ export default function RootLayout({
 			lang="en"
 			suppressHydrationWarning
 		>
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} ${bricolageGrotesque.variable} antialiased`}
-			>
+			<body className={cn(geistMono.variable, "antialiased")}>
 				<a
 					className="fixed -top-16 left-4 z-[60] rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground text-sm focus:top-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
 					href="#main-content"
@@ -97,7 +81,7 @@ export default function RootLayout({
 				</a>
 				<Providers>
 					<div className="min-h-screen">
-						<Header />
+						<Header githubLink={<GitHubLink />} />
 						<div className="scroll-mt-24" id="main-content">
 							{children}
 						</div>

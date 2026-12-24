@@ -1,0 +1,36 @@
+---
+title: Blobz vs Boring Avatars
+description: Compare geometric patterns, color choices and facial expressions.
+---
+
+<AvatarComparison source="boring-avatars" />
+
+**Choose Boring Avatars** for abstract patterns or a simple face drawn from several brand colors. **Choose Blobz** for a character whose expression you can tune.
+
+## How much control do you need?
+
+[Boring Avatars](https://github.com/boringdesigners/boring-avatars) offers six variants. Marble, the default, works well for abstract identities. Beam, shown above, adds a face. Its `colors` array gives the generator a set of colors to draw from.
+
+Blobz assigns two colors to specific roles. You can set the background to match the page and keep the body in your brand color. If the generated expression feels wrong for a particular profile, you can change the mouth or gaze independently.
+
+| Need | Boring Avatars | Blobz |
+| --- | --- | --- |
+| Abstract patterns | Choose a variant such as Marble or Ring. | Every generated avatar is a face. |
+| Color control | Pass a list of colors. | Set the background and body separately. |
+| Crop | Round by default, with a square option. | Rounded, circular or square. |
+| Control over expression | Beam generates a face from the name. | Pin a feature with `choices` or define the whole face with [CustomAvatar](/docs/react/custom-avatar). |
+| Photo fallback | Compose the SVG with your own image logic. | Use the [shadcn avatar](/docs/components/avatar) for loading and error states. |
+
+## A small change to a single face
+
+Both React packages render locally from a stable name. In Blobz, a single override can change the gaze while the other features stay tied to the seed.
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name="Janaki" frame="circle" size={48} choices={{ lookI: 0 }} />
+```
+
+Use [generated customization](/docs/react/generated-customization) to choose the direction and other features.
+
+[Translate Boring Avatars props to Blobz](/docs/migrate/boring-avatars).

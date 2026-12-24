@@ -1,0 +1,43 @@
+---
+title: Blobz vs shadcn/ui
+description: Choose a fallback for profiles without a photo.
+---
+
+<AvatarComparison source="shadcn" />
+
+**Keep shadcn/ui** when the initials are useful on their own. **Use Blobz’s shadcn component** when you want a face for every profile, including people who never upload a photo.
+
+## Where Blobz helps
+
+Two teammates named Janaki Ammal and Jaya Anand both show up as **JA**. Their full names can produce different faces. A stable user ID also keeps a face consistent when someone changes their display name.
+
+| Need | shadcn/ui | Blobz for shadcn |
+| --- | --- | --- |
+| A photo when available | `AvatarImage` | `AvatarImage` |
+| A fallback you control | Render initials, an icon or custom children. | Keep custom children or pass a `name` to generate a face. |
+| A round crop | Style the avatar with your theme. | Set `frame="circle"` on the root to crop both sources. |
+| Status and groups | Compose badges and group counts. | Add a status, unread count or overlapping group. |
+
+## The same photo, two fallbacks
+
+With [shadcn/ui Avatar](https://ui.shadcn.com/docs/components/base/avatar), you supply the fallback. Here the app has already computed the initials.
+
+```tsx
+<Avatar>
+  <AvatarImage src={user.photoUrl} alt={user.name} />
+  <AvatarFallback>{user.initials}</AvatarFallback>
+</Avatar>
+```
+
+With [Blobz Avatar](/docs/components/avatar), pass the ID directly. The photo still takes priority.
+
+```tsx
+<Avatar frame="circle">
+  <AvatarImage src={user.photoUrl} alt={user.name} />
+  <AvatarFallback name={user.id} alt={user.name} />
+</Avatar>
+```
+
+If your team has a heavily customized shadcn component, keep it and put `@blobz/react` inside the fallback. That gives you the generated face while preserving your existing styles and behavior.
+
+[See the two-line shadcn migration and the custom wrapper option](/docs/migrate/shadcn).

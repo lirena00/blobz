@@ -10,7 +10,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ComponentProps } from "react";
 import { OpenAPIPage } from "@/components/api-page";
-import { DocsThemeSwitch } from "@/components/docs/docs-theme-switch";
+
 import { getMDXComponents } from "@/components/mdx";
 import {
 	getPageImageUrl,
@@ -75,6 +75,7 @@ export default async function DocumentationPage({
 		notFound();
 	}
 
+	const isGallery = page.url === "/docs/components";
 	const Content = page.data.body;
 	const markdownUrl = getPageMarkdownUrl(page).url;
 	const components = getMDXComponents({
@@ -87,22 +88,54 @@ export default async function DocumentationPage({
 
 	return (
 		<DocsPage
+			className={isGallery ? "gap-5 xl:pt-6" : "gap-3 xl:pt-10"}
+			footer={{ enabled: !isGallery }}
 			full={page.data.full}
-			tableOfContent={{ header: <DocsThemeSwitch /> }}
-			tableOfContentPopover={{ header: <DocsThemeSwitch /> }}
+			tableOfContent={{ container: { className: "pt-10" } }}
+			tableOfContentPopover={isGallery ? { enabled: false } : undefined}
 			toc={page.data.toc}
 		>
-			<DocsTitle>{page.data.title}</DocsTitle>
-			<DocsDescription>{page.data.description}</DocsDescription>
-			<div className="not-prose flex items-center gap-2 border-border border-b pt-2 pb-6">
-				<MarkdownCopyButton markdownUrl={markdownUrl} />
-				<ViewOptionsPopover
-					githubUrl={getPageSourceUrl(page.path)}
-					markdownUrl={markdownUrl}
-					pageUrl={new URL(page.url, SITE_URL).toString()}
-				/>
+			<div
+				className={
+					isGallery
+						? "flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
+						: "contents"
+				}
+			>
+				<div className={isGallery ? "min-w-0" : "contents"}>
+					<DocsTitle
+						className={
+							isGallery ? "section-title text-3xl sm:text-4xl" : "section-title"
+						}
+					>
+						{page.data.title}
+					</DocsTitle>
+					<DocsDescription
+						className={
+							isGallery
+								? "mt-1 mb-0 text-sm leading-6"
+								: "mb-2 text-base leading-7"
+						}
+					>
+						{page.data.description}
+					</DocsDescription>
+				</div>
+				<div
+					className={
+						isGallery
+							? "not-prose flex items-center gap-2"
+							: "not-prose flex items-center gap-2 border-fd-border border-b pb-5"
+					}
+				>
+					<MarkdownCopyButton markdownUrl={markdownUrl} />
+					<ViewOptionsPopover
+						githubUrl={getPageSourceUrl(page.path)}
+						markdownUrl={markdownUrl}
+						pageUrl={new URL(page.url, SITE_URL).toString()}
+					/>
+				</div>
 			</div>
-			<DocsBody>
+			<DocsBody className="text-[0.9375rem]">
 				<Content components={components} />
 			</DocsBody>
 		</DocsPage>

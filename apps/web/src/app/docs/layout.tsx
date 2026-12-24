@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-	themeColor: "#38bdf8",
+	themeColor: "#181819",
 };
 
 export default function DocumentationLayout({
@@ -31,7 +31,10 @@ export default function DocumentationLayout({
 			containerProps={{
 				className: "bg-fd-background text-fd-foreground",
 			}}
-			sidebar={{ footer: <SponsorCard compact /> }}
+			sidebar={{
+				className: "bg-fd-background pt-4",
+				footer: <SponsorCard compact />,
+			}}
 			tree={source.getPageTree()}
 		>
 			{children}

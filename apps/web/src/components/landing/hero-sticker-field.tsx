@@ -6,7 +6,6 @@ import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 
 interface Sticker {
 	readonly color: string;
-	readonly compact?: readonly [x: number, y: number];
 	readonly mobile?: readonly [x: number, y: number];
 	readonly name: string;
 	readonly position: readonly [x: number, y: number];
@@ -18,95 +17,91 @@ const STICKERS: readonly Sticker[] = [
 	{
 		color: "#a98cf2",
 		name: DEMO_PEOPLE.pingala,
-		position: [4.5, 14],
+		position: [5, 19],
 		rotation: -9,
 		size: 104,
 	},
 	{
 		color: "#61cf9f",
-		compact: [15, 17],
-		mobile: [18, 15.5],
+		mobile: [15, 15],
 		name: DEMO_PEOPLE.janakiAmmal,
-		position: [19, 18],
+		position: [17, 28],
 		rotation: -12,
 		size: 147,
 	},
 	{
 		color: "#ffbd65",
-		mobile: [52, 13],
+		mobile: [50, 13],
 		name: DEMO_PEOPLE.vikramSarabhai,
-		position: [38, 14],
+		position: [26, 15],
 		rotation: 9,
 		size: 112,
 	},
 	{
 		color: "#f49cb9",
-		compact: [67, 13],
-		mobile: [87, 15.5],
+		mobile: [85, 15],
 		name: DEMO_PEOPLE.kalpanaChawla,
-		position: [67, 15],
+		position: [74, 15],
 		rotation: -7,
 		size: 134,
 	},
 	{
 		color: "#89b2fc",
 		name: DEMO_PEOPLE.aryabhata,
-		position: [88, 19],
+		position: [88, 22],
 		rotation: 12,
 		size: 147,
 	},
 	{
 		color: "#f5a381",
-		mobile: [31, 24],
+		mobile: [32, 19],
 		name: DEMO_PEOPLE.annaMani,
-		position: [7, 39],
+		position: [7, 43],
 		rotation: -13,
 		size: 148,
 	},
 	{
 		color: "#f7d568",
 		name: DEMO_PEOPLE.salimAli,
-		position: [18, 52],
+		position: [19, 51],
 		rotation: 8,
 		size: 108,
 	},
 	{
 		color: "#a897ed",
 		name: DEMO_PEOPLE.rituKaridhal,
-		position: [83, 43],
+		position: [82, 46],
 		rotation: -8,
 		size: 132,
 	},
 	{
 		color: "#68c8e6",
-		mobile: [70, 23],
+		mobile: [68, 19],
 		name: DEMO_PEOPLE.gagandeepKang,
-		position: [94.5, 46],
+		position: [95, 47],
 		rotation: 15,
 		size: 125,
 	},
 	{
 		color: "#82d4cc",
 		name: DEMO_PEOPLE.srinivasaRamanujan,
-		position: [9, 73],
+		position: [9, 69],
 		rotation: -9,
 		size: 111,
 	},
 	{
 		color: "#f48d9e",
-		compact: [19, 76],
-		mobile: [14, 85],
+
 		name: DEMO_PEOPLE.asimaChatterjee,
-		position: [24, 76],
+		position: [21, 77],
 		rotation: 9,
 		size: 153,
 	},
 	{
 		color: "#63c5a1",
-		compact: [81, 75],
-		mobile: [85.5, 88.5],
+
 		name: DEMO_PEOPLE.bibhaChowdhuri,
-		position: [76, 74],
+		position: [79, 74],
 		rotation: -10,
 		size: 149,
 	},
@@ -119,40 +114,30 @@ const STICKERS: readonly Sticker[] = [
 	},
 	{
 		color: "#88a8fa",
-		compact: [23, 92],
 		name: DEMO_PEOPLE.panini,
-		position: [28, 92],
+		position: [30, 88],
 		rotation: -12,
 		size: 118,
 	},
 	{
 		color: "#dda4ed",
-		compact: [77, 93],
 		name: DEMO_PEOPLE.sushruta,
-		position: [72, 93],
+		position: [71, 88],
 		rotation: 8,
 		size: 106,
 	},
 	{
 		color: "#f4a7c4",
 		name: DEMO_PEOPLE.shakuntalaDevi,
-		position: [5.5, 91.5],
+		position: [5, 91],
 		rotation: 13,
 		size: 132,
 	},
 ];
 
 function stickerStyle(sticker: Sticker): CSSProperties {
-	const {
-		position,
-		compact = position,
-		mobile = position,
-		rotation,
-		size,
-	} = sticker;
+	const { position, mobile = position, rotation, size } = sticker;
 	return {
-		"--compact-x": `${compact[0]}%`,
-		"--compact-y": `${compact[1]}%`,
 		"--mobile-x": `${mobile[0]}%`,
 		"--mobile-y": `${mobile[1]}%`,
 		"--sticker-rotation": `${rotation}deg`,
@@ -185,7 +170,7 @@ function StickerOutline({
 			<feComponentTransfer in="roundedEdge" result="outlineAlpha">
 				<feFuncA intercept={-2} slope={8} type="linear" />
 			</feComponentTransfer>
-			<feFlood floodColor="white" result="white" />
+			<feFlood floodColor="var(--sticker-edge)" result="white" />
 			<feComposite
 				in="white"
 				in2="outlineAlpha"
@@ -203,13 +188,16 @@ function StickerOutline({
 export function HeroStickerField() {
 	return (
 		<>
-			<svg aria-hidden="true" className={styles.filterDefinitions}>
+			<svg aria-hidden="true" className="pointer-events-none absolute size-0">
 				<defs>
 					<StickerOutline id="blobz-sticker-outline" radius={5} />
 					<StickerOutline id="blobz-preview-sticker-outline" radius={8} />
 				</defs>
 			</svg>
-			<div aria-hidden="true" className={styles.stickerField}>
+			<div
+				aria-hidden="true"
+				className="pointer-events-none absolute inset-0 -z-1 mx-auto max-w-[112rem]"
+			>
 				{STICKERS.map((sticker) => {
 					const seed = getFirstName(sticker.name);
 					return (
@@ -227,7 +215,11 @@ export function HeroStickerField() {
 								palette={["transparent", sticker.color]}
 								size="100%"
 							/>
-							<span className={styles.stickerName}>{seed}</span>
+							<span
+								className={`${styles.stickerName} max-w-[125%] truncate font-medium text-foreground text-xs`}
+							>
+								{seed}
+							</span>
 						</div>
 					);
 				})}

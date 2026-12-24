@@ -19,20 +19,18 @@ export function LegalPage({
 	title: string;
 }) {
 	return (
-		<main className="min-h-[calc(100vh-7rem)] bg-[#f9fdff] pt-36 text-[#0b1830] max-[640px]:pt-28">
+		<main className="min-h-[calc(100vh-7rem)] bg-background pt-36 text-foreground max-[640px]:pt-28">
 			<div className="mx-auto max-w-[82rem] px-6 max-[640px]:px-4">
-				<div className="relative overflow-hidden rounded-[2rem] border border-[#d8eef9] bg-[radial-gradient(circle_at_86%_20%,#dff4ff_0,transparent_29rem),linear-gradient(135deg,#fff,#f0faff)] px-12 py-14 max-[640px]:rounded-[1.5rem] max-[640px]:px-6 max-[640px]:py-10">
+				<div className="relative overflow-hidden rounded-[2rem] border bg-card px-12 py-14 max-[640px]:rounded-[1.5rem] max-[640px]:px-6 max-[640px]:py-10">
 					<div className="relative z-1 max-w-[48rem]">
-						<p className="mb-5 font-[850] text-[0.72rem] text-sky-700 uppercase tracking-[0.17em]">
+						<p className="mb-5 font-medium text-[0.72rem] text-link uppercase tracking-[0.17em]">
 							The details
 						</p>
-						<h1 className="font-[780] font-[family-name:var(--font-bricolage)] text-[clamp(3rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.055em]">
-							{title}
-						</h1>
-						<p className="mt-6 max-w-[42rem] text-[#52647c] text-[1.05rem] leading-7">
+						<h1 className="section-title">{title}</h1>
+						<p className="mt-6 max-w-[42rem] text-muted-foreground text-sm leading-6">
 							{intro}
 						</p>
-						<p className="mt-8 font-semibold text-[#60708a] text-xs">
+						<p className="mt-8 font-semibold text-muted-foreground text-xs">
 							Last updated 13 October 2026
 						</p>
 					</div>
@@ -49,16 +47,16 @@ export function LegalPage({
 					</div>
 				</div>
 				<div className="grid grid-cols-[minmax(12rem,0.28fr)_minmax(0,1fr)] gap-16 py-16 max-[820px]:grid-cols-1 max-[820px]:gap-10 max-[640px]:py-10">
-					<aside className="self-start max-[820px]:border-[#d8eef9] max-[820px]:border-b max-[820px]:pb-8">
+					<aside className="self-start max-[820px]:border-border max-[820px]:border-b max-[820px]:pb-8">
 						<nav aria-label={`${title} sections`} className="sticky top-28">
-							<p className="mb-4 font-[850] text-[0.68rem] text-sky-700 uppercase tracking-[0.17em]">
+							<p className="mb-4 font-medium text-[0.68rem] text-link uppercase tracking-[0.17em]">
 								On this page
 							</p>
 							<ul className="grid gap-1">
 								{sections.map(({ id, label }) => (
 									<li key={id}>
 										<a
-											className="inline-block rounded-md py-1.5 text-[#52647c] text-sm transition-colors duration-150 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600 focus-visible:outline-offset-2"
+											className="inline-block rounded-md py-1.5 text-muted-foreground text-sm transition-colors duration-150 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
 											href={`#${id}`}
 										>
 											{label}

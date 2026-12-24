@@ -1,0 +1,20 @@
+---
+title: Migrate to Blobz
+description: Start with your current avatar library and keep your existing photo, layout and user IDs.
+---
+
+<AvatarGuideList mode="migrate" />
+
+## Choose an integration
+
+- **Existing shadcn avatar** — install [Blobz Avatar](/docs/components/avatar) at your configured UI path or keep your current wrapper and render [the React component](/docs/react/avatar) inside it.
+- **Standalone React avatar** — use [@blobz/react](/docs/react/installation) for local SVG generation. It works without an account or a hosted request.
+- **A plain image URL** — use the [hosted API](/docs/api/quickstart) for approved browser origins, or generate an SVG locally with [@blobz/avatar-core](https://www.npmjs.com/package/@blobz/avatar-core).
+
+## Keep user identities stable
+
+Use a persistent, opaque user ID as the seed. Blobz trims and lowercases it, so IDs that differ only in case or surrounding spaces produce the same face. Pick another stable key if those differences matter.
+
+Switching generators changes the artwork even with the same seed. If users chose their old avatars, keep those images as the primary source and use Blobz for new or missing images. Try a valid photo, a broken URL and a profile with no photo before rolling out the change.
+
+[Compare the libraries](/docs/compare) if you’re still deciding.

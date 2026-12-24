@@ -1,0 +1,9 @@
+{
+  "title": "Compare avatars",
+  "icon": "compare",
+  "pages": [
+    "shadcn",
+    "dicebear",
+    "boring-avatars"
+  ]
+}

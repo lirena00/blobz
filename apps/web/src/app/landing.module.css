@@ -168,7 +168,11 @@
 			color-mix(in srgb, var(--surface-accent) 18%, transparent),
 			transparent 22rem
 		),
-		linear-gradient(150deg, #fafdff, var(--surface-soft));
+		linear-gradient(
+			150deg,
+			var(--muted),
+			color-mix(in srgb, var(--surface-soft) 7%, var(--background))
+		);
 }
 
 .profileBanner {
@@ -328,7 +332,7 @@
 
 @media (prefers-reduced-transparency: reduce) {
 	.translucentSurface {
-		background: #fff;
+		background: var(--card);
 		backdrop-filter: none;
 	}
 }

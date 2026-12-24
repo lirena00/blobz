@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-24T18:38:12.581Z",
+  "title": "Design System: Blobz",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 8px 24px rgb(0 0 0 / 22%), inset 0 1px 0 rgb(255 255 255 / 5%)",
+        "purpose": "Navigation and floating controls"
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Sticker hover and preview expansion"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Opens the playground from the hero.",
+      "html": "<a href=\"/create\">Try the playground</a>",
+      "css": "a { display:inline-flex; align-items:center; min-height:2.75rem; padding:0 1.25rem; border-radius:999px; color:#1b1a19; background:#ebe8e3; font:500 14px Inter,sans-serif; text-decoration:none; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Blobz",
+    "overview": "The avatar stickers frame a compact introduction to Blobz. The visitor can open the playground, read the docs, copy an install command and try a name. That name carries into the profile, social card, activity and chat examples.",
+    "keyCharacteristics": [
+      "Warm charcoal surfaces and off-white controls",
+      "Inter for interface text and Geist Mono for code",
+      "Colorful avatars with a light sticker edge"
+    ],
+    "dos": [
+      "Keep the name preview at the bottom of the hero.",
+      "Use the shared theme for interface colors.",
+      "Keep keyboard focus visible and respect reduced motion."
+    ],
+    "donts": [
+      "Avoid placing stickers over text or controls.",
+      "Avoid using avatar palette values for interface text."
+    ]
+  }
+}

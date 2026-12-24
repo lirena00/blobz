@@ -5,6 +5,11 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
+import {
+	AvatarComparison,
+	AvatarGuideList,
+} from "@/components/docs/avatar-comparison";
+import { ComponentGallery } from "@/components/docs/component-gallery";
 import { ComponentInstallation } from "@/components/docs/component-installation";
 import { ComponentPreview } from "@/components/docs/component-preview";
 
@@ -14,6 +19,9 @@ export const getMDXComponents = (
 	...defaultMdxComponents,
 	Accordion,
 	Accordions,
+	AvatarComparison,
+	AvatarGuideList,
+	ComponentGallery,
 	ComponentInstallation,
 	ComponentPreview,
 	File,

@@ -1,6 +1,5 @@
 import { Avatar } from "@blobz/react";
 import Link from "next/link";
-import styles from "./site-footer.module.css";
 
 export const LEGAL_LINKS = [
 	{ href: "/privacy-policy", label: "Privacy policy" },
@@ -11,10 +10,10 @@ export const LEGAL_LINKS = [
 
 export function SiteFooter() {
 	return (
-		<footer className="border-[#d8eef9] border-t bg-white text-[#60708a]">
-			<div className="site-container flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-7 text-xs">
+		<footer className="border-t text-muted-foreground">
+			<div className="site-container flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-9 text-[0.8125rem]">
 				<Link
-					className="inline-flex items-center gap-[0.55rem] rounded-sm focus-visible:outline-2 focus-visible:outline-sky-600 focus-visible:outline-offset-4"
+					className="inline-flex items-center gap-[0.55rem] rounded-sm"
 					href="/"
 				>
 					<Avatar
@@ -23,7 +22,7 @@ export function SiteFooter() {
 						palette={["#eef9ff", "#38bdf8"]}
 						size={30}
 					/>
-					<strong className="font-[760] font-[family-name:var(--font-bricolage)] text-[#0b1830] text-[0.92rem]">
+					<strong className="font-semibold text-foreground text-lg tracking-tight">
 						blobz
 					</strong>
 					<span>Tiny faces. Serious utility.</span>
@@ -34,7 +33,7 @@ export function SiteFooter() {
 				>
 					{LEGAL_LINKS.map(({ href, label }) => (
 						<Link
-							className="rounded-sm transition-colors duration-150 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-sky-600 focus-visible:outline-offset-4"
+							className="rounded-sm transition-colors duration-150 hover:text-foreground"
 							href={{ pathname: href }}
 							key={href}
 						>
@@ -43,10 +42,10 @@ export function SiteFooter() {
 					))}
 				</nav>
 			</div>
-			<div className={`site-container ${styles.creditRow}`}>
-				<p className={styles.credit}>
+			<div className="site-container flex flex-wrap items-center justify-between gap-4 border-t py-6 text-xs">
+				<p className="leading-7">
 					made by bored{" "}
-					<span className={styles.author}>
+					<span className="inline-flex items-center gap-1.5 align-middle text-foreground underline underline-offset-4">
 						<a
 							href="https://lirena.in"
 							rel="noopener noreferrer"
@@ -64,7 +63,7 @@ export function SiteFooter() {
 					</span>{" "}
 					on a random friday
 				</p>
-				<Link className={styles.accountLink} href="/login">
+				<Link className="hover:text-foreground" href="/login">
 					Sign in to hosted API
 				</Link>
 			</div>
