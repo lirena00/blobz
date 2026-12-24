@@ -4,18 +4,11 @@ import {
 	TabsList,
 	TabsTrigger,
 } from "@blobz/ui/components/tabs";
+import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
 import { ArrowUpRight, Code2, Component, Globe2 } from "lucide-react";
 import Link from "next/link";
-
-import { CopyCode } from "./copy-code";
-import styles from "./ways-to-use.module.css";
-
-const PACKAGE_MANAGERS = [
-	{ install: "npm i", name: "npm", runner: "npx" },
-	{ install: "pnpm add", name: "pnpm", runner: "pnpm dlx" },
-	{ install: "yarn add", name: "yarn", runner: "yarn dlx" },
-	{ install: "bun add", name: "bun", runner: "bunx --bun" },
-] as const;
+import { ComponentInstallation } from "@/components/docs/component-installation";
+import segmented from "../segmented-tabs.module.css";
 
 const REACT_EXAMPLE = `import { Avatar } from "@blobz/react";
 
@@ -45,46 +38,19 @@ const API_EXAMPLE = `<img
 function CodeSnippet({
 	code,
 	label,
+	lang,
 }: {
 	readonly code: string;
 	readonly label: string;
+	readonly lang: "tsx" | "html";
 }) {
 	return (
-		<div className={styles.snippet}>
-			<div className={styles.snippetHeader}>
-				<span>{label}</span>
-				<CopyCode code={code} label={`Copy ${label}`} />
-			</div>
-			<pre className={styles.code}>
-				<code>{code}</code>
-			</pre>
-		</div>
-	);
-}
-
-function PackageInstall({ mode }: { readonly mode: "react" | "shadcn" }) {
-	return (
-		<Tabs className="min-w-0 gap-3" defaultValue="npm">
-			<TabsList aria-label={`${mode} package manager`} variant="line">
-				{PACKAGE_MANAGERS.map(({ name }) => (
-					<TabsTrigger className="min-h-11 px-3" key={name} value={name}>
-						{name}
-					</TabsTrigger>
-				))}
-			</TabsList>
-			{PACKAGE_MANAGERS.map(({ install, name, runner }) => (
-				<TabsContent key={name} value={name}>
-					<CodeSnippet
-						code={
-							mode === "react"
-								? `${install} @blobz/react`
-								: `${runner} shadcn@latest add @blobz/avatar`
-						}
-						label={`${mode} · ${name}`}
-					/>
-				</TabsContent>
-			))}
-		</Tabs>
+		<ServerCodeBlock
+			code={code}
+			codeblock={{ className: "rounded-2xl border-0 bg-code!", title: label }}
+			lang={lang}
+			theme="github-dark"
+		/>
 	);
 }
 
@@ -92,101 +58,128 @@ export function WaysToUse() {
 	return (
 		<section
 			aria-labelledby="install-title"
-			className={styles.section}
+			className="site-container grid scroll-mt-24 gap-8 border-y py-14 md:grid-cols-[0.85fr_1.15fr] md:gap-12 md:py-20"
 			id="integration-options"
 		>
-			<div className={`site-container ${styles.inner}`}>
-				<div className={styles.intro}>
-					<p className={styles.eyebrow}>From preview to production</p>
-					<h2 className={styles.title} id="install-title">
-						Add Blobz to your app.
-					</h2>
-					<p className={styles.description}>
-						A React component, source you own with shadcn, or an image URL for
-						any stack. Pick what fits your project.
-					</p>
-					<p className={styles.freeNote}>
-						React and shadcn are free and open source.
-						<br />
-						No account or API key needed.
-					</p>
-				</div>
-
-				<Tabs className="min-w-0 gap-6" defaultValue="react">
-					<TabsList
-						aria-label="Integration method"
-						className="w-full"
-						variant="line"
-					>
-						<TabsTrigger className="min-h-11 px-3" value="react">
-							<Code2
-								aria-hidden="true"
-								className="max-[380px]:hidden"
-								data-icon="inline-start"
-							/>
-							React
-						</TabsTrigger>
-						<TabsTrigger className="min-h-11 px-3" value="shadcn">
-							<Component
-								aria-hidden="true"
-								className="max-[380px]:hidden"
-								data-icon="inline-start"
-							/>
-							shadcn
-						</TabsTrigger>
-						<TabsTrigger className="min-h-11 px-3" value="api">
-							<Globe2
-								aria-hidden="true"
-								className="max-[380px]:hidden"
-								data-icon="inline-start"
-							/>
-							Hosted API
-						</TabsTrigger>
-					</TabsList>
-
-					<TabsContent className={styles.panel} value="react">
-						<PackageInstall mode="react" />
-						<CodeSnippet code={REACT_EXAMPLE} label="your-component.tsx" />
-						<div className={styles.panelFooter}>
-							<p>React 19+ · Renders locally · No global stylesheet</p>
-							<Link className={styles.docsLink} href="/docs/react/installation">
-								React docs <ArrowUpRight aria-hidden="true" />
-							</Link>
-						</div>
-					</TabsContent>
-
-					<TabsContent className={styles.panel} value="shadcn">
-						<PackageInstall mode="shadcn" />
-						<CodeSnippet code={SHADCN_EXAMPLE} label="your-component.tsx" />
-						<div className={styles.panelFooter}>
-							<p>
-								Run in an existing shadcn project. Review the diff if replacing
-								an Avatar.
-							</p>
-							<Link className={styles.docsLink} href="/docs/components">
-								Components &amp; blocks <ArrowUpRight aria-hidden="true" />
-							</Link>
-						</div>
-					</TabsContent>
-
-					<TabsContent className={styles.panel} value="api">
-						<div className={styles.apiIntro}>
-							<p className={styles.apiLabel}>Paid hosted API · Any stack</p>
-							<p>
-								Activate a plan, approve your website origin, then copy your
-								endpoint ID from the dashboard.
-							</p>
-						</div>
-						<CodeSnippet code={API_EXAMPLE} label="your-page.html" />
-						<div className={styles.panelFooter}>
-							<p>Replace YOUR_ENDPOINT_ID with your active endpoint ID.</p>
-							<Link className={styles.docsLink} href="/docs/api/quickstart">
-								API quickstart <ArrowUpRight aria-hidden="true" />
-							</Link>
-						</div>
-					</TabsContent>
-				</Tabs>
+			<div className="max-w-sm md:pt-3">
+				<h2 className="section-title" id="install-title">
+					Add Blobz to your app.
+				</h2>
+				<p className="mt-4 text-muted-foreground text-sm leading-6">
+					A React component, source you own with shadcn, or an image URL for any
+					stack. Pick what fits your project.
+				</p>
+				<p className="mt-5 text-foreground text-sm leading-6">
+					React and shadcn are free and open source.
+					<br />
+					No account or API key needed.
+				</p>
 			</div>
+
+			<Tabs
+				className="min-w-0 gap-5 rounded-3xl bg-card p-4 sm:p-6"
+				defaultValue="react"
+			>
+				<TabsList
+					aria-label="Integration method"
+					className={`${segmented.list} min-h-11 w-full bg-code [--tab-count:3]`}
+				>
+					<TabsTrigger className="text-xs sm:text-sm" value="react">
+						<Code2
+							aria-hidden="true"
+							className="max-[380px]:hidden"
+							data-icon="inline-start"
+						/>
+						React
+					</TabsTrigger>
+					<TabsTrigger className="text-xs sm:text-sm" value="shadcn">
+						<Component
+							aria-hidden="true"
+							className="max-[380px]:hidden"
+							data-icon="inline-start"
+						/>
+						shadcn
+					</TabsTrigger>
+					<TabsTrigger className="text-xs sm:text-sm" value="api">
+						<Globe2
+							aria-hidden="true"
+							className="max-[380px]:hidden"
+							data-icon="inline-start"
+						/>
+						Hosted API
+					</TabsTrigger>
+				</TabsList>
+
+				<TabsContent
+					className="flex min-w-0 flex-col gap-4 data-[hidden]:hidden"
+					value="react"
+				>
+					<ComponentInstallation />
+					<CodeSnippet
+						code={REACT_EXAMPLE}
+						label="your-component.tsx"
+						lang="tsx"
+					/>
+					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
+						<p>Renders locally · No global stylesheet</p>
+						<Link
+							className="inline-flex min-h-10 items-center gap-1 font-medium text-link hover:underline [&_svg]:size-4"
+							href="/docs/react/installation"
+						>
+							React docs <ArrowUpRight aria-hidden="true" />
+						</Link>
+					</div>
+				</TabsContent>
+
+				<TabsContent
+					className="flex min-w-0 flex-col gap-4 data-[hidden]:hidden"
+					value="shadcn"
+				>
+					<ComponentInstallation name="avatar" />
+					<CodeSnippet
+						code={SHADCN_EXAMPLE}
+						label="your-component.tsx"
+						lang="tsx"
+					/>
+					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
+						<p>
+							Run in an existing shadcn project. Review the diff if replacing an
+							Avatar.
+						</p>
+						<Link
+							className="inline-flex min-h-10 items-center gap-1 font-medium text-link hover:underline [&_svg]:size-4"
+							href="/docs/components"
+						>
+							Components &amp; blocks <ArrowUpRight aria-hidden="true" />
+						</Link>
+					</div>
+				</TabsContent>
+
+				<TabsContent
+					className="flex min-w-0 flex-col gap-4 data-[hidden]:hidden"
+					value="api"
+				>
+					<div className="text-muted-foreground text-sm leading-6">
+						<p className="mb-2 font-medium text-foreground">
+							Paid hosted API · Any stack
+						</p>
+						<p>
+							Activate a plan, approve your website origin, then copy your
+							endpoint ID from the dashboard.
+						</p>
+					</div>
+					<CodeSnippet code={API_EXAMPLE} label="your-page.html" lang="html" />
+					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
+						<p>Replace YOUR_ENDPOINT_ID with your active endpoint ID.</p>
+						<Link
+							className="inline-flex min-h-10 items-center gap-1 font-medium text-link hover:underline [&_svg]:size-4"
+							href="/docs/api/quickstart"
+						>
+							API quickstart <ArrowUpRight aria-hidden="true" />
+						</Link>
+					</div>
+				</TabsContent>
+			</Tabs>
 		</section>
 	);
 }

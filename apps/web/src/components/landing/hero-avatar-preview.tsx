@@ -2,11 +2,9 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { Avatar } from "@blobz/react";
-import { ChevronDown, RotateCcw } from "lucide-react";
+import { ChevronDown, Pencil, RotateCcw } from "lucide-react";
 import { type ChangeEvent, useCallback, useRef } from "react";
 
-import heroStyles from "@/app/personalized-hero.module.css";
-import cardStyles from "./hero-avatar-demo.module.css";
 import { PERSONAL_AVATAR_PALETTE } from "./hero-avatar-presets";
 import styles from "./hero-avatar-preview.module.css";
 import { DEFAULT_HOME_NAME, useLandingName } from "./landing-name";
@@ -41,6 +39,10 @@ function DockAvatarContent({
 					{name.trim() || "Type your name"}
 				</span>
 			</span>
+			<Pencil
+				aria-hidden="true"
+				className="mr-2 size-3.5 text-muted-foreground"
+			/>
 		</>
 	);
 }
@@ -68,7 +70,9 @@ export function HeroAvatarPreview() {
 
 	return (
 		<Popover.Root>
-			<Popover.Trigger className={`${heroStyles.nameDock} ${styles.trigger}`}>
+			<Popover.Trigger
+				className={`flex min-h-14 items-center gap-2 rounded-full bg-card p-2 shadow-float ${styles.trigger}`}
+			>
 				<DockAvatarContent avatarName={avatarName} name={name} />
 			</Popover.Trigger>
 			<Popover.Portal>
@@ -88,7 +92,7 @@ export function HeroAvatarPreview() {
 					<Popover.Popup className={styles.popup} initialFocus={focusName}>
 						<div className={styles.previewCard}>
 							<div className={styles.previewHeader}>
-								<Popover.Title className={cardStyles.name}>
+								<Popover.Title className="min-w-0 break-all font-semibold text-lg tracking-tight">
 									{avatarName}
 								</Popover.Title>
 								<Popover.Close
@@ -107,16 +111,19 @@ export function HeroAvatarPreview() {
 									size="100%"
 								/>
 							</div>
-							<div className={cardStyles.cardFooter}>
-								<span className={cardStyles.paletteLabel}>
+							<div className="flex items-center justify-between">
+								<span className="flex items-center gap-2 text-muted-foreground text-xs">
 									<span
 										aria-hidden="true"
-										className={cardStyles.paletteDot}
+										className="size-2 rounded-full"
 										style={{ backgroundColor: PERSONAL_AVATAR_PALETTE[1] }}
 									/>
 									Sky palette
 								</span>
-								<span aria-hidden="true" className={cardStyles.wordmark}>
+								<span
+									aria-hidden="true"
+									className="font-semibold tracking-tight"
+								>
 									blobz
 								</span>
 							</div>
@@ -155,7 +162,7 @@ export function HeroAvatarPreview() {
 						</div>
 						<div
 							aria-hidden="true"
-							className={`${heroStyles.nameDock} ${styles.collapsedPreview}`}
+							className={`flex min-h-14 items-center gap-2 rounded-full bg-card p-2 shadow-float ${styles.collapsedPreview}`}
 						>
 							<DockAvatarContent avatarName={avatarName} name={name} />
 						</div>
