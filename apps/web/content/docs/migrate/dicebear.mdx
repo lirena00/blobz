@@ -1,0 +1,73 @@
+---
+title: Migrate from DiceBear
+description: Replace a DiceBear image URL or local SVG generator with a Blobz avatar while keeping a stable seed.
+---
+
+<AvatarComparison source="dicebear" />
+
+Carry the original `seed` into Blobz’s `name` prop. The face will change. Keep any saved artwork that users picked themselves.
+
+## Replace a DiceBear image in React
+
+A [DiceBear HTTP URL](https://www.dicebear.com/integrations/http-api/) can go straight into an image element.
+
+```tsx
+<img
+  src={`https://api.dicebear.com/11.x/lorelei/svg?seed=${encodeURIComponent(user.id)}`}
+  width={48}
+  height={48}
+  alt={user.name}
+/>
+```
+
+Install the Blobz React package and replace the image with a local component. This also works if you currently pass a DiceBear data URI to the image.
+
+<ComponentInstallation />
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name={user.id} frame="circle" size={48} alt={user.name} />
+```
+
+| DiceBear input | Blobz equivalent |
+| --- | --- |
+| `seed` | Use the underlying value as `name`, before URL encoding. |
+| `size` | Keep the displayed width and height with `size`. |
+| `backgroundColor` | Choose a six-digit hex background and a body color, both with `#`. |
+| Style and options | Choose a [frame, palette and optional features](/docs/react/generated-customization) for the new face. Style IDs and option names are specific to DiceBear. |
+
+If the image was a fallback for a photo, put the component in your existing fallback slot or use [Blobz for shadcn](/docs/migrate/shadcn).
+
+## Replace a local SVG generator
+
+For a [DiceBear JS integration](https://www.dicebear.com/integrations/js-library/) that returns SVG markup, install `@blobz/avatar-core` with your package manager. Replace the style definition and generator with a single call.
+
+```ts
+import { createAvatar } from "@blobz/avatar-core";
+
+const { svg } = createAvatar({
+  name: user.id,
+  frame: "circle",
+  palette: ["#eef9ff", "#38bdf8"],
+});
+```
+
+If the caller expects an image source, use `data:image/svg+xml;charset=utf-8,` followed by `encodeURIComponent(svg)`. Set the dimensions on the image element.
+
+## Keep a hosted image URL
+
+Choose the [hosted API](/docs/api/quickstart) for browser embeds. It requires a paid endpoint and an approved origin. Copy the endpoint ID from your dashboard and let `URLSearchParams` handle encoding.
+
+```tsx
+const url = new URL("https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID");
+url.searchParams.set("name", user.id);
+url.searchParams.set("frame", "circle");
+url.searchParams.set("size", "48");
+
+<img src={url.href} crossOrigin="anonymous" width={48} height={48} alt={user.name} />
+```
+
+For server-side exports or clients that cannot send an approved browser origin, use the local renderer. Test old and new profiles before removing any unused DiceBear packages.
+
+[Compare DiceBear and Blobz](/docs/compare/dicebear)

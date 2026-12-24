@@ -1,0 +1,69 @@
+.list {
+	--active-index: 0;
+	position: relative;
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	gap: 0;
+	padding: 0.25rem;
+	border-radius: 999px;
+}
+
+.list::before {
+	position: absolute;
+	inset-block: 0.25rem;
+	left: 0.25rem;
+	width: calc((100% - 0.5rem) / var(--tab-count));
+	pointer-events: none;
+	content: "";
+	background: var(--primary);
+	border-radius: inherit;
+	box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+	transform: translateX(calc(var(--active-index) * 100%));
+	transition: transform 220ms var(--ease-in-out);
+}
+
+.list:has(> [aria-selected="true"]:nth-child(2)) {
+	--active-index: 1;
+}
+
+.list:has(> [aria-selected="true"]:nth-child(3)) {
+	--active-index: 2;
+}
+
+.list:has(> [aria-selected="true"]:nth-child(4)) {
+	--active-index: 3;
+}
+
+.list:has(> [aria-selected="true"]:nth-child(5)) {
+	--active-index: 4;
+}
+
+.list > [role="tab"] {
+	z-index: 1;
+	justify-content: center;
+	height: 100%;
+	padding: 0;
+	color: var(--muted-foreground);
+	background: transparent;
+	border: 0;
+	border-radius: inherit;
+	transition: color 160ms ease;
+}
+
+.list > [role="tab"][aria-selected="true"] {
+	color: var(--primary-foreground);
+	background: transparent;
+}
+
+.list:has(:focus-visible):not(:hover)::before,
+.list:has(:focus-visible):not(:hover) > [role="tab"] {
+	transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.list::before,
+	.list > [role="tab"] {
+		transition: none;
+	}
+}

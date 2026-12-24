@@ -1,0 +1,58 @@
+---
+title: Migrate from Boring Avatars
+description: Keep your React avatar’s name, size and crop while moving to a two-color Blobz face.
+---
+
+<AvatarComparison source="boring-avatars" />
+
+The two packages share the `name` and `size` props. The biggest change is how you choose colors. [Boring Avatars](https://github.com/boringdesigners/boring-avatars) draws from a list. Blobz uses one color for the background and one for the body.
+
+## Switch the import and props
+
+A typical Beam avatar looks like this.
+
+```tsx
+import Avatar from "boring-avatars";
+
+<Avatar
+  name={user.id}
+  size={40}
+  variant="beam"
+  colors={["#eef9ff", "#38bdf8", "#a855f7"]}
+/>
+```
+
+Install Blobz and switch to the named export. Use `frame="circle"` to match the original round crop.
+
+<ComponentInstallation />
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar
+  name={user.id}
+  size={40}
+  frame="circle"
+  palette={["#eef9ff", "#38bdf8"]}
+  alt={user.name}
+/>
+```
+
+## Map your options
+
+| Boring Avatars | Blobz |
+| --- | --- |
+| `name` | Keep the seed. Pass it explicitly. Blobz trims and lowercases it. |
+| `size` | Keep a numeric size or CSS length. Pass `40` to preserve the old default. |
+| `square` | Use `frame="square"` when true and `frame="circle"` otherwise. |
+| `colors` | Select two hex colors for `palette`, background first. |
+| `variant` | Omit it. Use [feature overrides](/docs/react/generated-customization) to tune the face. |
+| `title` | Use `alt={user.name}` for a standalone image or `alt=""` beside the name. |
+
+## Preserve the surrounding UI
+
+Blobz renders an image. If your stylesheet targets a nested `svg`, move the styles to the image using `className`. Check your layout with both round and square avatars.
+
+Keep the old component for profiles where the user chose an abstract pattern. Once every reference has moved, remove `boring-avatars` with your package manager.
+
+[Compare Boring Avatars and Blobz](/docs/compare/boring-avatars) · [Explore the React props](/docs/react/avatar)

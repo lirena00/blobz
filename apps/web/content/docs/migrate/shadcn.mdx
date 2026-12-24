@@ -1,0 +1,60 @@
+---
+title: Migrate from shadcn/ui
+description: One install command and one JSX change turn initials into a face.
+---
+
+<AvatarComparison source="shadcn" />
+
+## Two-line migration
+
+**1. Install the registry component.** Run this in the project with your `components.json`. Review the diff before replacing `avatar.tsx`. For custom behavior, [keep your existing component](#keep-your-custom-avatar).
+
+<ComponentInstallation name="avatar" />
+
+**2. Replace the fallback line.** Keep your imports and `AvatarImage`. Remove the initials because children take priority over `name`.
+
+```diff
+- <AvatarFallback>{user.initials}</AvatarFallback>
++ <AvatarFallback name={user.id} alt={user.name} />
+```
+
+The result uses the same imports as the [shadcn example](https://ui.shadcn.com/docs/components/base/avatar). Blobz defaults to rounded corners. Set `frame="circle"` to keep the familiar round crop.
+
+```tsx
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+<Avatar frame="circle">
+  <AvatarImage src={user.photoUrl} alt={user.name} />
+  <AvatarFallback name={user.id} alt={user.name} />
+</Avatar>
+```
+
+If the name is visible beside the avatar, use `alt=""` on both elements. Other instances can still render initials.
+
+## Keep your custom avatar
+
+If your app uses a custom wrapper or Radix-specific behavior, keep its file and install just the React package.
+
+<ComponentInstallation />
+
+Render the generated image inside your existing fallback. The alias keeps the two `Avatar` imports distinct.
+
+```tsx
+import { Avatar as BlobAvatar } from "@blobz/react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+<Avatar>
+  <AvatarImage src={user.photoUrl} alt={user.name} />
+  <AvatarFallback>
+    <BlobAvatar name={user.id} size="100%" frame="circle" alt={user.name} />
+  </AvatarFallback>
+</Avatar>
+```
+
+## Check the result
+
+- A valid URL shows the uploaded photo. A missing or broken URL shows the generated face.
+- Check any custom sizing, group overlap, badge placement and image callbacks after replacing the registry file.
+- If you still see initials, check that the import resolves to the new file and that the fallback has no children.
+
+[Explore the Avatar component](/docs/components/avatar) · [Compare shadcn/ui and Blobz](/docs/compare/shadcn)

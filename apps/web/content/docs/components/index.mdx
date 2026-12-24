@@ -1,35 +1,15 @@
 ---
 title: Components
-description: Thoughtful avatar primitives, cards, and blocks installed through the shadcn CLI.
+description: Browse Blobz avatars, cards and blocks for shadcn.
+full: true
 ---
 
-Blobz is available in shadcn's public registry. Install a component directly with its `@blobz` name. The source is copied into your project, ready to adapt.
+<ComponentGallery />
 
 ## Installation
 
+Add a component with its `@blobz` name using the shadcn CLI. Each component page includes its install command, a working example and the source code.
+
 <ComponentInstallation name="avatar" />
 
-The Avatar component uses shadcn's familiar `Avatar`, `AvatarImage`, and `AvatarFallback` API at your configured UI path. Add a `name` to the fallback to generate a deterministic Blobz face. Other components are installed into `components/blobz` and compose those same primitives.
-
-Every preview includes the complete example. Open **View code** to inspect or copy it. Rounded, Circle, and Square remain separate examples, and Avatar Group has its own page.
-
-## Components
-
-| Component | Use it for |
-| --- | --- |
-| [Avatar](/docs/components/avatar) | Images and generated fallbacks, shapes, sizes, status, and unread counts |
-| [Avatar Group](/docs/components/avatar-group) | Overlapping teams, overflow counts, and social proof |
-| [Avatar Profile](/docs/components/avatar-profile) | Identity rows with supporting text, badges, and actions |
-| [Avatar Chip](/docs/components/avatar-chip) | Compact selected users, assignees, and recipients |
-| [Testimonial Card](/docs/components/testimonial-card) | Editorial and compact customer quotes |
-| [Profile Card](/docs/components/profile-card) | Compact and featured profiles with biographies and actions |
-
-## Blocks
-
-| Block | Use it for |
-| --- | --- |
-| [Avatar Account Menu](/docs/components/avatar-account-menu) | Account navigation behind an avatar trigger |
-| [Avatar Select](/docs/components/avatar-select) | A person selector with avatars in the trigger and options |
-| [Avatar Team List](/docs/components/avatar-team-list) | Responsive rosters with roles, status, and actions |
-| [Group Chat](/docs/components/group-chat) | Conversation threads with participant avatars and typing presence |
-| [User Table](/docs/components/user-table) | People tables with roles, statuses, and activity |
+The Avatar component provides `Avatar`, `AvatarImage` and `AvatarFallback` at your configured UI path. Pass a stable `name` to the fallback to generate a face when an image is unavailable. Other components are installed into `components/blobz` and use the same primitives.
