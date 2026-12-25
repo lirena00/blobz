@@ -2,6 +2,7 @@
 import { type AvatarPalette, makeAvatar } from "@blobz/avatar-core";
 
 import {
+	getCoverBackground,
 	getMainCoverLayout,
 	MAIN_COVER_COLORS,
 	MAIN_COVER_COPY,
@@ -13,7 +14,7 @@ export const SOCIAL_IMAGES = [
 		category: "Cover",
 		file: "blobz-cover",
 		id: "cover",
-		label: "A face worth keeping",
+		label: MAIN_COVER_COPY.tagline,
 	},
 	{
 		category: "The idea",
@@ -290,115 +291,40 @@ const getCoverImage = (source: string): Promise<HTMLImageElement> => {
 	return loading;
 };
 
-const coverText = (
-	ctx: CanvasRenderingContext2D,
-	value: string,
-	x: number,
-	y: number,
-	size: number,
-	weight: number,
-	color: string,
-	font: string,
-	tracking = 0
-) => {
-	ctx.font = `${weight} ${size}px ${font}`;
-	ctx.textAlign = "left";
-	ctx.textBaseline = "top";
-	ctx.fillStyle = color;
-	ctx.letterSpacing = `${tracking * size}px`;
-	ctx.fillText(value, x, y);
-	ctx.letterSpacing = "0px";
-};
-
 const drawCover = async (ctx: CanvasRenderingContext2D, board: Artboard) => {
-	const layout = getMainCoverLayout(board.w, board.h);
-	const [logo, ...images] = await Promise.all(
-		[MAIN_COVER_LOGO, ...layout.tiles.map((tile) => tile.source)].map(
-			getCoverImage
-		)
-	);
+	const { w, h, font } = board;
+	const layout = getMainCoverLayout(w, h);
+	const [logo, backgroundImage] = await Promise.all([
+		getCoverImage(MAIN_COVER_LOGO),
+		getCoverImage(getCoverBackground(w, h)),
+	]);
 	const colors = MAIN_COVER_COLORS;
 	const copy = MAIN_COVER_COPY;
 	ctx.save();
-	ctx.fillStyle = colors.background;
-	ctx.fillRect(0, 0, board.w, board.h);
-	grid(ctx, board);
-	ctx.translate(layout.offsetX, layout.offsetY);
-	ctx.scale(layout.scale, layout.scale);
-	box(
-		ctx,
-		layout.panel.left,
-		layout.panel.top,
-		layout.panel.size,
-		layout.panel.size,
-		24,
-		colors.panel,
-		colors.border
+	ctx.drawImage(backgroundImage, 0, 0, w, h);
+	ctx.font = `700 ${layout.wordmarkSize}px ${font}`;
+	ctx.letterSpacing = `${-0.055 * layout.wordmarkSize}px`;
+	ctx.textBaseline = "middle";
+	ctx.textAlign = "left";
+	const wordmarkWidth = ctx.measureText(copy.brand).width;
+	const left = (w - layout.logoSize - layout.gap - wordmarkWidth) / 2;
+	const top =
+		(h - layout.logoSize - layout.taglineGap - layout.taglineSize * 1.2) / 2;
+	ctx.drawImage(logo, left, top, layout.logoSize, layout.logoSize);
+	ctx.fillStyle = colors.ink;
+	ctx.fillText(
+		copy.brand,
+		left + layout.logoSize + layout.gap,
+		top + layout.logoSize / 2 + layout.wordmarkSize * 0.06
 	);
-	for (const [index, tile] of layout.tiles.entries()) {
-		const image = images[index];
-		if (image) {
-			ctx.drawImage(image, tile.left, tile.top, tile.size, tile.size);
-		}
-	}
-	if (logo) {
-		ctx.drawImage(logo, layout.brand.left, layout.brand.top, 40, 40);
-	}
-	coverText(
-		ctx,
-		"blobz",
-		layout.brand.left + 52,
-		layout.brand.top + 3,
-		32,
-		800,
-		colors.ink,
-		board.font,
-		-0.03
-	);
-	for (const [index, line] of copy.title.entries()) {
-		coverText(
-			ctx,
-			line,
-			layout.title.left,
-			layout.title.top + index * layout.title.size,
-			layout.title.size,
-			800,
-			index === 0 ? colors.ink : colors.accent,
-			board.font,
-			-0.04
-		);
-	}
-	for (const [index, line] of copy.description.entries()) {
-		coverText(
-			ctx,
-			line,
-			layout.description.left,
-			layout.description.top + index * 31,
-			22,
-			400,
-			colors.muted,
-			board.font
-		);
-	}
-	coverText(
-		ctx,
+	ctx.font = `500 ${layout.taglineSize}px ${font}`;
+	ctx.letterSpacing = `${-0.025 * layout.taglineSize}px`;
+	ctx.fillStyle = colors.muted;
+	ctx.textAlign = "center";
+	ctx.fillText(
 		copy.tagline,
-		layout.tagline.left,
-		layout.tagline.top,
-		16,
-		800,
-		colors.accent,
-		board.font
-	);
-	coverText(
-		ctx,
-		copy.site,
-		layout.site.left,
-		layout.site.top,
-		18,
-		800,
-		colors.ink,
-		board.font
+		w / 2,
+		top + layout.logoSize + layout.taglineGap + layout.taglineSize * 0.72
 	);
 	ctx.restore();
 };
@@ -1096,9 +1022,8 @@ export const renderSocialImage = async (
 	}
 	await document.fonts.ready;
 	const font =
-		getComputedStyle(document.body)
-			.getPropertyValue("--font-bricolage")
-			.trim() || FONT_FALLBACK;
+		getComputedStyle(document.body).getPropertyValue("--font-sans").trim() ||
+		FONT_FALLBACK;
 	const ratio = size.width / size.height;
 	let virtualWidth = 720;
 	if (ratio >= 1.2) {

@@ -20,6 +20,7 @@
     "@blobz/db": "workspace:*",
     "@blobz/react": "workspace:*",
     "@blobz/ui": "workspace:*",
+    "@fontsource/inter": "^5.3.2",
     "@shadcn/react": "^0.3.1",
     "@swc/helpers": "^0.5.23",
     "@tanstack/react-form": "^1.33.5",
