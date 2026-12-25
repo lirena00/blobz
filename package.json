@@ -38,7 +38,7 @@
     "dev:web": "turbo run dev -F web --",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "fix": "ultracite fix",
-    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/"
+    "postinstall": "VARLOCK_TELEMETRY_DISABLED=1 bun run env:generate"
   },
   "overrides": {
     "@next/env": "npm:@varlock/nextjs-integration@1.2.2"

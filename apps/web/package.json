@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "auth:generate": "varlock run -- bun x auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes",
-    "build": "bun run registry:build && next build",
+    "build": "bun run registry:build && VARLOCK_TELEMETRY_DISABLED=1 next build",
     "check-types": "tsc --noEmit",
     "dev": "next dev --port 3001",
     "docs:generate-api": "bun scripts/generate-api-docs.ts",
