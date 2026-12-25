@@ -4,6 +4,7 @@
 import {
 	AVATAR_CHOICES,
 	type AvatarDefinition,
+	type AvatarPalette,
 	type CustomAvatarChoices,
 	type CustomAvatarDefinition,
 	DEFAULT_AVATAR_PALETTE,
@@ -14,6 +15,7 @@ import {
 } from "@blobz/avatar-core";
 import { Avatar } from "@blobz/react";
 import { CustomAvatar } from "@blobz/react/custom";
+import { Button } from "@blobz/ui/components/button";
 import { Checkbox } from "@blobz/ui/components/checkbox";
 import {
 	Field,
@@ -23,6 +25,7 @@ import {
 	FieldSet,
 	FieldTitle,
 } from "@blobz/ui/components/field";
+import { Input } from "@blobz/ui/components/input";
 import {
 	Select,
 	SelectContent,
@@ -32,9 +35,23 @@ import {
 	SelectValue,
 } from "@blobz/ui/components/select";
 import { Slider } from "@blobz/ui/components/slider";
-import { RotateCcwIcon, ShuffleIcon } from "lucide-react";
+import {
+	Tabs,
+	TabsContent,
+	TabsList,
+	TabsTrigger,
+} from "@blobz/ui/components/tabs";
+import {
+	Check,
+	Circle,
+	RotateCcwIcon,
+	ShuffleIcon,
+	Square,
+	SquareRoundCorner,
+} from "lucide-react";
 import type { ChangeEvent, ComponentPropsWithoutRef, MouseEvent } from "react";
-import { useId, useState } from "react";
+import { startTransition, useEffect, useId, useMemo, useState } from "react";
+import segmented from "@/components/segmented-tabs.module.css";
 import "./avatar-builder.css";
 import {
 	AvatarPalettePicker,
@@ -51,6 +68,8 @@ const DEFAULT_BUILDER_VALUE = {
 	type: "generated",
 	version: 1,
 } as const satisfies GeneratedAvatarDefinition;
+
+const PALETTE_SETTLE_MS = 220;
 
 const BODY_TILTS = Array.from({ length: 15 }, (_, index) => (index - 7) * 2);
 const FACE_ANGLES = Array.from({ length: 25 }, (_, index) => index - 12);
@@ -128,17 +147,24 @@ interface AvatarBuilderPreviewProps {
 
 function AvatarBuilderPreview({ definition }: AvatarBuilderPreviewProps) {
 	return (
-		<div className="blobz-builder__preview">
-			{definition.type === "generated" ? (
-				<Avatar
-					frame={definition.frame}
-					name={definition.name}
-					palette={definition.palette}
-					size="100%"
-				/>
-			) : (
-				<CustomAvatar definition={definition} size="100%" />
-			)}
+		<div
+			className="blobz-builder__preview grid aspect-square w-full max-w-40 place-items-center justify-self-center rounded-3xl bg-code sm:max-w-48 lg:max-w-none"
+			style={{
+				backgroundColor: `color-mix(in srgb, ${definition.palette[1]} 7%, var(--code))`,
+			}}
+		>
+			<div className="w-[78%] max-w-72 drop-shadow-[0_12px_16px_rgb(0_0_0/0.22)]">
+				{definition.type === "generated" ? (
+					<Avatar
+						frame={definition.frame}
+						name={definition.name}
+						palette={definition.palette}
+						size="100%"
+					/>
+				) : (
+					<CustomAvatar definition={definition} size="100%" />
+				)}
+			</div>
 		</div>
 	);
 }
@@ -157,10 +183,13 @@ function ModeSwitch({ mode, onModeChange }: ModeSwitchProps) {
 	};
 
 	return (
-		<fieldset className="blobz-builder__mode-switch">
-			<legend>Creation mode</legend>
+		<fieldset
+			className={`blobz-builder__mode-switch ${segmented.list} h-11 w-full min-w-0 max-w-sm border-0 bg-card text-sm [--tab-count:2]`}
+		>
+			<legend className="sr-only">Creation mode</legend>
 			<button
 				aria-pressed={mode === "generated"}
+				className="relative z-1 cursor-pointer rounded-full font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-primary-foreground motion-reduce:transition-none"
 				onClick={handleModeChange}
 				type="button"
 				value="generated"
@@ -169,6 +198,7 @@ function ModeSwitch({ mode, onModeChange }: ModeSwitchProps) {
 			</button>
 			<button
 				aria-pressed={mode === "custom"}
+				className="relative z-1 cursor-pointer rounded-full font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:text-primary-foreground motion-reduce:transition-none"
 				onClick={handleModeChange}
 				type="button"
 				value="custom"
@@ -197,23 +227,36 @@ function AppearanceControls({
 		}
 	};
 	return (
-		<div className="blobz-builder__appearance">
-			<fieldset className="blobz-builder__frame-options">
-				<legend>Frame</legend>
-				{(["square", "rounded", "circle"] as const).map((frame) => (
-					<label key={frame}>
-						<input
-							checked={definition.frame === frame}
-							name={`${idPrefix}-frame`}
-							onChange={handleFrameChange}
-							type="radio"
-							value={frame}
-						/>
-						<span>{frame}</span>
-					</label>
-				))}
+		<div className="grid min-w-0 gap-5">
+			<fieldset className="grid min-w-0 gap-2">
+				<legend className="mb-2 font-medium text-muted-foreground text-sm">
+					Frame
+				</legend>
+				<div className="flex flex-wrap gap-2">
+					{(["square", "rounded", "circle"] as const).map((frame) => {
+						const Icon = {
+							circle: Circle,
+							rounded: SquareRoundCorner,
+							square: Square,
+						}[frame];
+						return (
+							<label className="cursor-pointer" key={frame}>
+								<input
+									checked={definition.frame === frame}
+									className="peer sr-only"
+									name={`${idPrefix}-frame`}
+									onChange={handleFrameChange}
+									type="radio"
+									value={frame}
+								/>
+								<span className="inline-flex h-10 items-center gap-2 rounded-full bg-card px-2 font-medium text-sm capitalize transition-colors hover:bg-secondary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2 motion-reduce:transition-none sm:px-4 min-[370px]:px-3">
+									<Icon aria-hidden="true" className="size-4" /> {frame}
+								</span>
+							</label>
+						);
+					})}
+				</div>
 			</fieldset>
-
 			<AvatarPalettePicker
 				idPrefix={idPrefix}
 				onPaletteChange={(palette) =>
@@ -244,10 +287,16 @@ function GeneratedControls({
 	};
 
 	return (
-		<div className="blobz-builder__generated-controls">
-			<label htmlFor={`${idPrefix}-name`}>Name or email</label>
-			<input
+		<div className="grid gap-2">
+			<label
+				className="font-medium text-muted-foreground text-sm"
+				htmlFor={`${idPrefix}-name`}
+			>
+				Name or email
+			</label>
+			<Input
 				autoComplete="off"
+				className="h-12 border-border bg-card px-4 text-base"
 				id={`${idPrefix}-name`}
 				name="avatar-seed"
 				onChange={handleNameChange}
@@ -256,53 +305,72 @@ function GeneratedControls({
 				type="text"
 				value={definition.name}
 			/>
-			<p>The same normalized name always creates the same avatar.</p>
 		</div>
 	);
 }
 
-interface VisualChoiceGroupProps<Choice extends string> {
-	readonly createDefinition: (choice: Choice) => CustomAvatarDefinition;
-	readonly label: string;
-	readonly onSelect: (choice: Choice) => void;
-	readonly options: readonly Choice[];
-	readonly selected: Choice;
-}
+type Feature = "shape" | "eyes" | "mouth" | "brows";
 
-function VisualChoiceGroup<Choice extends string>({
-	createDefinition,
-	label,
+const features = [
+	{ key: "shape", label: "Shape", options: AVATAR_CHOICES.shape },
+	{ key: "eyes", label: "Eyes", options: AVATAR_CHOICES.eyes },
+	{ key: "mouth", label: "Mouth", options: AVATAR_CHOICES.mouth },
+	{ key: "brows", label: "Brows", options: AVATAR_CHOICES.brows },
+] as const;
+
+function VisualChoiceGroup({
+	feature,
+	choices,
+	frame,
+	palette,
 	onSelect,
-	options,
-	selected,
-}: VisualChoiceGroupProps<Choice>) {
-	const handleSelect = (event: MouseEvent<HTMLButtonElement>) => {
-		onSelect(readChoice(options, event.currentTarget.value));
-	};
+}: {
+	readonly feature: (typeof features)[number];
+	readonly choices: CustomAvatarChoices;
+	readonly frame: CustomAvatarDefinition["frame"];
+	readonly palette: AvatarPalette;
+	readonly onSelect: (key: Feature, option: string) => void;
+}) {
+	// Each sample changes only the feature being edited.
+	const samples = useMemo(
+		() =>
+			feature.options.map((option) => (
+				<CustomAvatar
+					alt=""
+					definition={{
+						choices: { ...choices, [feature.key]: option },
+						frame,
+						palette,
+						type: "custom",
+						version: 1,
+					}}
+					key={option}
+					size={56}
+				/>
+			)),
+		[choices, feature, frame, palette]
+	);
 
 	return (
-		<fieldset className="blobz-builder__choice-group">
-			<legend>{label}</legend>
-			<div className="blobz-builder__choice-grid">
-				{options.map((option) => (
-					<button
-						aria-label={`Use ${label.toLowerCase()}: ${option}`}
-						aria-pressed={selected === option}
-						className="blobz-builder__choice"
-						key={option}
-						onClick={handleSelect}
-						type="button"
-						value={option}
-					>
-						<CustomAvatar
-							alt=""
-							definition={createDefinition(option)}
-							size={56}
-						/>
-						<span>{option}</span>
-					</button>
-				))}
-			</div>
+		<fieldset className="grid grid-cols-4 gap-2 sm:grid-cols-7">
+			<legend className="sr-only">{feature.label}</legend>
+			{feature.options.map((option, index) => (
+				<button
+					aria-label={`Use ${feature.key === "shape" ? "blob shape" : feature.label.toLowerCase()}: ${option}`}
+					aria-pressed={choices[feature.key] === option}
+					className="blobz-builder__choice group relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-card px-1 py-2 text-muted-foreground text-xs capitalize transition-colors hover:bg-secondary hover:text-foreground aria-pressed:bg-secondary aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-ring motion-reduce:transition-none"
+					key={option}
+					onClick={() => onSelect(feature.key, option)}
+					type="button"
+				>
+					{samples[index]}
+					<span className="leading-4">{option}</span>
+					<Check
+						aria-hidden="true"
+						className="absolute top-1.5 right-1.5 hidden size-3.5 text-link group-aria-pressed:block"
+					/>
+				</button>
+			))}
 		</fieldset>
 	);
 }
@@ -336,13 +404,13 @@ function RangeControl({
 
 	return (
 		<Field className="blobz-builder__range">
-			<div className="blobz-builder__range-heading">
+			<div className="flex items-baseline justify-between gap-2 text-sm">
 				<FieldTitle id={`${id}-label`}>{label}</FieldTitle>
-				<output>{`${value}${suffix}`}</output>
+				<output className="text-muted-foreground tabular-nums">{`${value}${suffix}`}</output>
 			</div>
 			<Slider
 				aria-labelledby={`${id}-label`}
-				className="max-w-44"
+				className="py-1 [&_[data-slot=slider-track]]:h-1.5 [&_[data-slot=slider-track]]:bg-secondary"
 				max={maximum}
 				min={minimum}
 				onValueChange={handleValueChange}
@@ -365,37 +433,24 @@ function CustomControls({
 	onDefinitionChange,
 }: CustomControlsProps) {
 	const currentChoices = definition.choices;
+	const [background, body] = definition.palette;
+	const [samplePalette, setSamplePalette] = useState(definition.palette);
+
+	// Keep the live avatar responsive while the picker emits successive colors.
+	useEffect(() => {
+		if (background === samplePalette[0] && body === samplePalette[1]) {
+			return;
+		}
+		const timer = window.setTimeout(() => {
+			startTransition(() => setSamplePalette([background, body]));
+		}, PALETTE_SETTLE_MS);
+		return () => window.clearTimeout(timer);
+	}, [background, body, samplePalette]);
 	const updateChoices = (nextChoices: CustomAvatarChoices) => {
 		onDefinitionChange({ ...definition, choices: nextChoices });
 	};
-	const createDefinition = (
-		nextChoices: CustomAvatarChoices
-	): CustomAvatarDefinition => ({ ...definition, choices: nextChoices });
-	const handleReset = () => {
-		updateChoices(DEFAULT_CUSTOM_AVATAR_CHOICES);
-	};
-	const handleRandomize = () => {
-		updateChoices(createRandomChoices());
-	};
-	const createShapeDefinition = (shape: CustomAvatarChoices["shape"]) =>
-		createDefinition({ ...currentChoices, shape });
-	const selectShape = (shape: CustomAvatarChoices["shape"]) => {
-		updateChoices({ ...currentChoices, shape });
-	};
-	const createEyesDefinition = (eyes: CustomAvatarChoices["eyes"]) =>
-		createDefinition({ ...currentChoices, eyes });
-	const selectEyes = (eyes: CustomAvatarChoices["eyes"]) => {
-		updateChoices({ ...currentChoices, eyes });
-	};
-	const createMouthDefinition = (mouth: CustomAvatarChoices["mouth"]) =>
-		createDefinition({ ...currentChoices, mouth });
-	const selectMouth = (mouth: CustomAvatarChoices["mouth"]) => {
-		updateChoices({ ...currentChoices, mouth });
-	};
-	const createBrowsDefinition = (brows: CustomAvatarChoices["brows"]) =>
-		createDefinition({ ...currentChoices, brows });
-	const selectBrows = (brows: CustomAvatarChoices["brows"]) => {
-		updateChoices({ ...currentChoices, brows });
+	const handleSelect = (key: Feature, option: string) => {
+		updateChoices({ ...currentChoices, [key]: option });
 	};
 	const handleLookChange = (look: string | null) => {
 		if (look === null) {
@@ -441,145 +496,136 @@ function CustomControls({
 	};
 
 	return (
-		<div className="blobz-builder__custom-controls">
-			<div className="blobz-builder__custom-actions">
-				<button onClick={handleReset} type="button">
-					<RotateCcwIcon aria-hidden="true" />
-					Reset face
-				</button>
-				<button onClick={handleRandomize} type="button">
-					<ShuffleIcon aria-hidden="true" />
-					Randomize
-				</button>
-			</div>
+		<Tabs className="min-w-0 gap-4" defaultValue="shape">
+			<TabsList
+				aria-label="Face features"
+				className={`${segmented.list} min-h-11 w-full bg-card [--tab-count:5]`}
+			>
+				{features.map(({ key, label }) => (
+					<TabsTrigger className="text-xs sm:text-sm" key={key} value={key}>
+						{label}
+					</TabsTrigger>
+				))}
+				<TabsTrigger className="text-xs sm:text-sm" value="details">
+					Details
+				</TabsTrigger>
+			</TabsList>
+			{features.map((feature) => (
+				<TabsContent key={feature.key} value={feature.key}>
+					<VisualChoiceGroup
+						choices={currentChoices}
+						feature={feature}
+						frame={definition.frame}
+						onSelect={handleSelect}
+						palette={samplePalette}
+					/>
+				</TabsContent>
+			))}
+			<TabsContent value="details">
+				<FieldSet className="min-w-0">
+					<FieldLegend className="sr-only" variant="label">
+						Face details
+					</FieldLegend>
+					<FieldGroup className="grid grid-cols-2 gap-x-5 gap-y-4 [&_[data-slot=field]]:gap-2">
+						<Field>
+							<FieldLabel htmlFor={`${idPrefix}-look`}>Looking</FieldLabel>
+							<Select
+								items={LOOK_ITEMS}
+								onValueChange={handleLookChange}
+								value={currentChoices.look}
+							>
+								<SelectTrigger className="w-full" id={`${idPrefix}-look`}>
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectGroup>
+										{AVATAR_CHOICES.look.map((look) => (
+											<SelectItem key={look} value={look}>
+												{look}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
+						</Field>
 
-			<VisualChoiceGroup
-				createDefinition={createShapeDefinition}
-				label="Blob shape"
-				onSelect={selectShape}
-				options={AVATAR_CHOICES.shape}
-				selected={currentChoices.shape}
-			/>
-			<VisualChoiceGroup
-				createDefinition={createEyesDefinition}
-				label="Eyes"
-				onSelect={selectEyes}
-				options={AVATAR_CHOICES.eyes}
-				selected={currentChoices.eyes}
-			/>
-			<VisualChoiceGroup
-				createDefinition={createMouthDefinition}
-				label="Mouth"
-				onSelect={selectMouth}
-				options={AVATAR_CHOICES.mouth}
-				selected={currentChoices.mouth}
-			/>
-			<VisualChoiceGroup
-				createDefinition={createBrowsDefinition}
-				label="Brows"
-				onSelect={selectBrows}
-				options={AVATAR_CHOICES.brows}
-				selected={currentChoices.brows}
-			/>
+						<Field>
+							<FieldLabel htmlFor={`${idPrefix}-eye-spacing`}>
+								Eye spacing
+							</FieldLabel>
+							<Select
+								items={EYE_SPACING_ITEMS}
+								onValueChange={handleEyeSpacingChange}
+								value={currentChoices.eyeSpacing}
+							>
+								<SelectTrigger
+									className="w-full"
+									id={`${idPrefix}-eye-spacing`}
+								>
+									<SelectValue />
+								</SelectTrigger>
+								<SelectContent>
+									<SelectGroup>
+										{AVATAR_CHOICES.gap.map((spacing) => (
+											<SelectItem key={spacing} value={spacing}>
+												{spacing}
+											</SelectItem>
+										))}
+									</SelectGroup>
+								</SelectContent>
+							</Select>
+						</Field>
 
-			<FieldSet className="blobz-builder__details">
-				<FieldLegend variant="label">Face details</FieldLegend>
-				<FieldGroup className="blobz-builder__details-grid">
-					<Field>
-						<FieldLabel htmlFor={`${idPrefix}-look`}>Looking</FieldLabel>
-						<Select
-							items={LOOK_ITEMS}
-							onValueChange={handleLookChange}
-							value={currentChoices.look}
-						>
-							<SelectTrigger className="w-full" id={`${idPrefix}-look`}>
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectGroup>
-									{AVATAR_CHOICES.look.map((look) => (
-										<SelectItem key={look} value={look}>
-											{look}
-										</SelectItem>
-									))}
-								</SelectGroup>
-							</SelectContent>
-						</Select>
-					</Field>
+						<Field className="col-span-full" orientation="horizontal">
+							<Checkbox
+								checked={currentChoices.mirrored}
+								id={`${idPrefix}-mirrored`}
+								onCheckedChange={handleMirroredChange}
+							/>
+							<FieldLabel htmlFor={`${idPrefix}-mirrored`}>
+								Mirror body and face
+							</FieldLabel>
+						</Field>
 
-					<Field>
-						<FieldLabel htmlFor={`${idPrefix}-eye-spacing`}>
-							Eye spacing
-						</FieldLabel>
-						<Select
-							items={EYE_SPACING_ITEMS}
-							onValueChange={handleEyeSpacingChange}
-							value={currentChoices.eyeSpacing}
-						>
-							<SelectTrigger className="w-full" id={`${idPrefix}-eye-spacing`}>
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectGroup>
-									{AVATAR_CHOICES.gap.map((spacing) => (
-										<SelectItem key={spacing} value={spacing}>
-											{spacing}
-										</SelectItem>
-									))}
-								</SelectGroup>
-							</SelectContent>
-						</Select>
-					</Field>
-
-					<Field className="blobz-builder__mirror" orientation="horizontal">
-						<Checkbox
-							checked={currentChoices.mirrored}
-							id={`${idPrefix}-mirrored`}
-							onCheckedChange={handleMirroredChange}
+						<RangeControl
+							id={`${idPrefix}-face-angle`}
+							label="Face angle"
+							maximum={12}
+							minimum={-12}
+							onValueChange={handleFaceAngleChange}
+							suffix="°"
+							value={currentChoices.faceAngle}
 						/>
-						<FieldLabel htmlFor={`${idPrefix}-mirrored`}>
-							Mirror body and face
-						</FieldLabel>
-					</Field>
-
-					<RangeControl
-						id={`${idPrefix}-face-angle`}
-						label="Face angle"
-						maximum={12}
-						minimum={-12}
-						onValueChange={handleFaceAngleChange}
-						suffix="°"
-						value={currentChoices.faceAngle}
-					/>
-					<RangeControl
-						id={`${idPrefix}-body-tilt`}
-						label="Body tilt"
-						maximum={14}
-						minimum={-14}
-						onValueChange={handleBodyTiltChange}
-						step={2}
-						suffix="°"
-						value={currentChoices.bodyTilt}
-					/>
-					<RangeControl
-						id={`${idPrefix}-face-x`}
-						label="Face position, horizontal"
-						maximum={2}
-						minimum={-2}
-						onValueChange={handleFaceXChange}
-						value={currentChoices.facePosition.x}
-					/>
-					<RangeControl
-						id={`${idPrefix}-face-y`}
-						label="Face position, vertical"
-						maximum={1}
-						minimum={-1}
-						onValueChange={handleFaceYChange}
-						value={currentChoices.facePosition.y}
-					/>
-				</FieldGroup>
-			</FieldSet>
-		</div>
+						<RangeControl
+							id={`${idPrefix}-body-tilt`}
+							label="Body tilt"
+							maximum={14}
+							minimum={-14}
+							onValueChange={handleBodyTiltChange}
+							step={2}
+							suffix="°"
+							value={currentChoices.bodyTilt}
+						/>
+						<RangeControl
+							id={`${idPrefix}-face-x`}
+							label="Horizontal position"
+							maximum={2}
+							minimum={-2}
+							onValueChange={handleFaceXChange}
+							value={currentChoices.facePosition.x}
+						/>
+						<RangeControl
+							id={`${idPrefix}-face-y`}
+							label="Vertical position"
+							maximum={1}
+							minimum={-1}
+							onValueChange={handleFaceYChange}
+							value={currentChoices.facePosition.y}
+						/>
+					</FieldGroup>
+				</FieldSet>
+			</TabsContent>
+		</Tabs>
 	);
 }
 
@@ -657,21 +703,49 @@ export function AvatarBuilder({
 			className={joinClassNames("blobz-builder", className)}
 			data-mode={currentValue.type}
 		>
-			<div className="blobz-builder__studio">
-				<div className="blobz-builder__preview-rail">
+			<div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
+				<div className="blobz-builder__preview-rail sticky top-(--site-header-height) z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 bg-background py-2 sm:grid-cols-[12rem_1fr] sm:gap-6 lg:top-24 lg:grid-cols-1 lg:gap-5 lg:py-0">
 					<AvatarBuilderPreview definition={currentValue} />
 					{children ? (
-						<div className="blobz-builder__preview-actions">{children}</div>
+						<div className="blobz-builder__preview-actions flex flex-col justify-center gap-2 sm:flex-row">
+							{children}
+						</div>
 					) : null}
 				</div>
-				<div className="blobz-builder__controls">
-					<div className="blobz-builder__primary-controls">
-						<ModeSwitch mode={currentValue.type} onModeChange={changeMode} />
-						<AppearanceControls
-							definition={currentValue}
-							idPrefix={idPrefix}
-							onDefinitionChange={commit}
-						/>
+				<div className="grid min-w-0 gap-6 lg:pt-2 max-sm:[&_:is(button,input,[role=slider])]:scroll-mt-60 max-lg:[&_:is(button,input,[role=slider])]:scroll-mt-68">
+					<div className="grid min-w-0 gap-5">
+						<div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
+							<ModeSwitch mode={currentValue.type} onModeChange={changeMode} />
+							{currentValue.type === "custom" && (
+								<div className="flex items-center gap-2">
+									<Button
+										onClick={() =>
+											commit({
+												...currentValue,
+												choices: createRandomChoices(),
+											})
+										}
+										variant="secondary"
+									>
+										<ShuffleIcon aria-hidden="true" /> Randomize
+									</Button>
+									<Button
+										aria-label="Reset face"
+										onClick={() =>
+											commit({
+												...currentValue,
+												choices: DEFAULT_CUSTOM_AVATAR_CHOICES,
+											})
+										}
+										size="icon"
+										title="Reset face"
+										variant="secondary"
+									>
+										<RotateCcwIcon aria-hidden="true" />
+									</Button>
+								</div>
+							)}
+						</div>
 						{currentValue.type === "generated" ? (
 							<GeneratedControls
 								definition={currentValue}
@@ -679,8 +753,12 @@ export function AvatarBuilder({
 								onDefinitionChange={commit}
 							/>
 						) : null}
+						<AppearanceControls
+							definition={currentValue}
+							idPrefix={idPrefix}
+							onDefinitionChange={commit}
+						/>
 					</div>
-
 					{currentValue.type === "custom" ? (
 						<CustomControls
 							definition={currentValue}

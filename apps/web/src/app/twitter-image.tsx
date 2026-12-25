@@ -1,15 +1,9 @@
 import { createBlobzOgImage, OG_SIZE } from "@/components/og/blobz-og-image";
 
-export const alt = "Blobz: playful deterministic avatars";
+export const alt = "blobz · Make Default Avatars Great Again";
 export const contentType = "image/png";
 export const size = OG_SIZE;
 
-export default async function TwitterImage() {
-	return await createBlobzOgImage({
-		description:
-			"Generate the same playful SVG avatar from any username, email, or ID.",
-		seed: "blobz-twitter-card",
-		title: "A face worth keeping.",
-		variant: "cover",
-	});
+export default function TwitterImage() {
+	return createBlobzOgImage();
 }

@@ -1,14 +1,9 @@
 import { createBlobzOgImage, OG_SIZE } from "@/components/og/blobz-og-image";
 
-export const alt = "Create your Blobz: avatar builder preview";
+export const alt = "Blobz avatar playground";
 export const contentType = "image/png";
 export const size = OG_SIZE;
 
-export default async function TwitterImage() {
-	return await createBlobzOgImage({
-		description:
-			"Generate a Blobz from any string, customize it, and export it as PNG or SVG.",
-		seed: "blobz-create",
-		title: "Make a Blobz of your own.",
-	});
+export default function TwitterImage() {
+	return createBlobzOgImage({ seed: "create", title: "Avatar playground" });
 }

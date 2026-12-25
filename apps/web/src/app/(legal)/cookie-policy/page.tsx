@@ -1,12 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { legalMetadata } from "@/lib/legal-pages";
 
-export const metadata: Metadata = {
-	alternates: { canonical: "/cookie-policy" },
-	description: "How Blobz uses cookies and local browser storage.",
-	title: "Cookie policy | Blobz",
-};
+export const metadata = legalMetadata(
+	"/cookie-policy",
+	"How Blobz uses cookies and local browser storage."
+);
 
 const SECTIONS = [
 	{ id: "what", label: "What we use" },

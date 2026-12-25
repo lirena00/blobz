@@ -1,12 +1,7 @@
 import { Avatar } from "@blobz/react";
 import Link from "next/link";
 
-export const LEGAL_LINKS = [
-	{ href: "/privacy-policy", label: "Privacy policy" },
-	{ href: "/terms-and-conditions", label: "Terms & conditions" },
-	{ href: "/cookie-policy", label: "Cookie policy" },
-	{ href: "/refund-policy", label: "Refund policy" },
-] as const;
+import { LEGAL_LINKS } from "@/lib/legal-pages";
 
 export function SiteFooter() {
 	return (

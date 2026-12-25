@@ -2,7 +2,8 @@
 "use client";
 
 import type { AvatarPalette } from "@blobz/avatar-core";
-import type { ChangeEvent, CSSProperties, MouseEvent } from "react";
+import type { CSSProperties, MouseEvent } from "react";
+import { ColorPicker } from "@/components/arc/color-picker/color-picker";
 import "./avatar-builder.css";
 
 export const AVATAR_PALETTE_PRESETS = [
@@ -40,12 +41,6 @@ export function AvatarPalettePicker({
 	onPaletteChange,
 	palette,
 }: AvatarPalettePickerProps) {
-	const handleBackgroundChange = (event: ChangeEvent<HTMLInputElement>) => {
-		onPaletteChange([event.currentTarget.value, palette[1]]);
-	};
-	const handleBodyChange = (event: ChangeEvent<HTMLInputElement>) => {
-		onPaletteChange([palette[0], event.currentTarget.value]);
-	};
 	const handlePaletteChange = (event: MouseEvent<HTMLButtonElement>) => {
 		const preset = AVATAR_PALETTE_PRESETS.find(
 			(candidate) => candidate.name === event.currentTarget.value
@@ -57,12 +52,14 @@ export function AvatarPalettePicker({
 
 	return (
 		<fieldset
-			className={`blobz-builder__palette blobz-palette-picker${className ? ` ${className}` : ""}`}
+			className={`blobz-builder__palette blobz-palette-picker @container min-w-0 border-0 p-0${className ? ` ${className}` : ""}`}
 		>
-			<legend className="blobz-builder__visually-hidden">Avatar palette</legend>
-			<div className="blobz-builder__palette-row">
-				<span className="blobz-builder__palette-label">Palette</span>
-				<div className="blobz-builder__palette-presets">
+			<legend className="sr-only">Avatar palette</legend>
+			<div className="grid min-w-0 gap-3">
+				<span className="font-medium text-muted-foreground text-sm">
+					Palette
+				</span>
+				<div className="grid @[32rem]:grid-cols-16 grid-cols-8 justify-items-center gap-x-1 gap-y-2">
 					{AVATAR_PALETTE_PRESETS.map((preset) => {
 						const isSelected =
 							palette[0] === preset.palette[0] &&
@@ -72,15 +69,16 @@ export function AvatarPalettePicker({
 							<button
 								aria-label={`Use ${preset.name} palette`}
 								aria-pressed={isSelected}
-								className="blobz-builder__palette-preset"
+								className="blobz-builder__palette-preset aspect-square w-full max-w-9 cursor-pointer rounded-full p-0.5 transition-transform hover:scale-105 active:scale-95 aria-pressed:ring-2 aria-pressed:ring-foreground motion-reduce:transform-none motion-reduce:transition-none"
 								key={preset.name}
 								onClick={handlePaletteChange}
+								title={preset.name}
 								type="button"
 								value={preset.name}
 							>
 								<span
 									aria-hidden="true"
-									className="blobz-builder__swatches"
+									className="blobz-builder__swatches block size-full rounded-full"
 									style={
 										{
 											"--blobz-palette-background": preset.palette[0],
@@ -92,31 +90,23 @@ export function AvatarPalettePicker({
 						);
 					})}
 				</div>
-				<span aria-hidden="true" className="blobz-builder__palette-divider" />
-				<span className="blobz-builder__palette-label">Custom</span>
-				<div className="blobz-builder__custom-colours">
-					<label htmlFor={`${idPrefix}-background`}>
-						<span className="blobz-builder__visually-hidden">
-							Custom background colour
-						</span>
-						<input
-							id={`${idPrefix}-background`}
-							onChange={handleBackgroundChange}
-							type="color"
-							value={palette[0]}
-						/>
-					</label>
-					<label htmlFor={`${idPrefix}-body`}>
-						<span className="blobz-builder__visually-hidden">
-							Custom body colour
-						</span>
-						<input
-							id={`${idPrefix}-body`}
-							onChange={handleBodyChange}
-							type="color"
-							value={palette[1]}
-						/>
-					</label>
+				<div className="blobz-builder__custom-colours grid grid-cols-2 gap-2 sm:gap-3">
+					<ColorPicker
+						id={`${idPrefix}-background`}
+						label="Background"
+						onValueChange={(color) =>
+							onPaletteChange([color.toLowerCase(), palette[1]])
+						}
+						value={palette[0]}
+					/>
+					<ColorPicker
+						id={`${idPrefix}-body`}
+						label="Body"
+						onValueChange={(color) =>
+							onPaletteChange([palette[0], color.toLowerCase()])
+						}
+						value={palette[1]}
+					/>
 				</div>
 			</div>
 		</fieldset>

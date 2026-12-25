@@ -16,13 +16,7 @@ export async function GET(
 		notFound();
 	}
 
-	return await createBlobzOgImage({
-		description:
-			page.data.description ??
-			"Ready-to-ship avatar components powered by the Blobz React package.",
-		seed: page.url,
-		title: page.data.title,
-	});
+	return createBlobzOgImage({ seed: page.url, title: page.data.title });
 }
 
 export function generateStaticParams() {
