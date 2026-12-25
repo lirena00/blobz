@@ -23,7 +23,8 @@
 	transition: transform 220ms var(--ease-in-out);
 }
 
-.list:has(> [aria-selected="true"]:nth-child(2)) {
+.list:has(> [aria-selected="true"]:nth-child(2)),
+.list:has(> button[aria-pressed="true"]:nth-of-type(2)) {
 	--active-index: 1;
 }
 

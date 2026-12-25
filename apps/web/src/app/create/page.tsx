@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { SiteFooter } from "@/components/site-footer";
 import { BlobzCreator } from "./blobz-creator";
 
 export const metadata: Metadata = {
@@ -24,5 +25,10 @@ export const metadata: Metadata = {
 };
 
 export default function CreatePage() {
-	return <BlobzCreator />;
+	return (
+		<>
+			<BlobzCreator />
+			<SiteFooter />
+		</>
+	);
 }

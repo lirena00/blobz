@@ -88,36 +88,6 @@ body {
 	outline-offset: 3px;
 }
 
-.blobz-creator :is(.blobz-builder, .blobz-palette-picker) {
-	--blobz-builder-accent: var(--link);
-	--blobz-builder-background: var(--muted);
-	--blobz-builder-border: var(--border);
-	--blobz-builder-foreground: var(--foreground);
-	--blobz-builder-muted: var(--muted-foreground);
-	--blobz-builder-surface: var(--card);
-	font-family: inherit;
-}
-
-.blobz-embed-palette {
-	--blobz-builder-accent: var(--ring);
-	--blobz-builder-border: var(--border);
-	--blobz-builder-foreground: var(--foreground);
-	--blobz-builder-muted: var(--muted-foreground);
-	--blobz-builder-surface: var(--card);
-}
-
-.blobz-embed-palette .blobz-builder__palette-row {
-	grid-template-columns: minmax(0, 1fr);
-}
-
-.blobz-embed-palette .blobz-builder__palette-label {
-	margin-top: 0;
-}
-
-.blobz-embed-palette .blobz-builder__palette-divider {
-	display: none;
-}
-
 ::selection {
 	color: var(--primary-foreground);
 	background: var(--ring);
