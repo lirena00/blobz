@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { legalMetadata } from "@/lib/legal-pages";
 
-export const metadata: Metadata = {
-	alternates: { canonical: "/refund-policy" },
-	description:
-		"Blobz hosted API subscription cancellation and no-refund policy.",
-	title: "Refund policy | Blobz",
-};
+export const metadata = legalMetadata(
+	"/refund-policy",
+	"Blobz hosted API subscription cancellation and no-refund policy."
+);
 
 const SECTIONS = [
 	{ id: "no-refunds", label: "No voluntary refunds" },

@@ -1,12 +1,10 @@
-import type { Metadata } from "next";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { legalMetadata } from "@/lib/legal-pages";
 
-export const metadata: Metadata = {
-	alternates: { canonical: "/privacy-policy" },
-	description:
-		"How Blobz handles account, analytics, billing, and hosted avatar API data.",
-	title: "Privacy policy | Blobz",
-};
+export const metadata = legalMetadata(
+	"/privacy-policy",
+	"How Blobz handles account, analytics, billing, and hosted avatar API data."
+);
 
 const SECTIONS = [
 	{ id: "scope", label: "What this covers" },

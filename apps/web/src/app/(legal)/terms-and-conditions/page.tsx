@@ -1,13 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { legalMetadata } from "@/lib/legal-pages";
 
-export const metadata: Metadata = {
-	alternates: { canonical: "/terms-and-conditions" },
-	description:
-		"Terms for using the Blobz website, free toolkit, and hosted avatar API.",
-	title: "Terms and conditions | Blobz",
-};
+export const metadata = legalMetadata(
+	"/terms-and-conditions",
+	"Terms for using the Blobz website, free toolkit, and hosted avatar API."
+);
 
 const SECTIONS = [
 	{ id: "service", label: "The service" },
