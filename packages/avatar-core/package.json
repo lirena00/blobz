@@ -1,6 +1,6 @@
 {
   "name": "@blobz/avatar-core",
-  "version": "0.1.1",
+  "version": "2.0.0",
   "description": "Deterministic, framework-free SVG blob avatars.",
   "keywords": [
     "avatar",

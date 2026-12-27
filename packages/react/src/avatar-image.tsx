@@ -1,14 +1,15 @@
-import type { ComponentPropsWithRef, CSSProperties } from "react";
+import type { ComponentPropsWithoutRef, CSSProperties, Ref } from "react";
 
 export type AvatarSize = CSSProperties["width"];
 
 export interface AvatarImageProps
 	extends Omit<
-		ComponentPropsWithRef<"img">,
+		ComponentPropsWithoutRef<"img">,
 		"alt" | "children" | "height" | "src" | "width"
 	> {
 	readonly alt?: string;
 	readonly fallbackAlt: string;
+	readonly imageRef?: Ref<HTMLImageElement>;
 	readonly size?: AvatarSize;
 	readonly source: "custom" | "generated";
 	readonly svg: string;
@@ -22,7 +23,7 @@ export function AvatarImage({
 	decoding = "async",
 	draggable = false,
 	fallbackAlt,
-	ref,
+	imageRef,
 	size = 80,
 	source,
 	style,
@@ -41,7 +42,7 @@ export function AvatarImage({
 			decoding={decoding}
 			draggable={draggable}
 			height={numericSize}
-			ref={ref}
+			ref={imageRef}
 			src={createAvatarDataUri(svg)}
 			style={{ height: size, width: size, ...style }}
 			width={numericSize}

@@ -1,4 +1,61 @@
-// biome-ignore-all lint/suspicious/noBitwiseOperators: cyrb53 and mulberry32 intentionally use 32-bit bitwise arithmetic for stable seeded output.
+// biome-ignore-all lint/suspicious/noBitwiseOperators: Stable seeded arithmetic and RGB channel extraction.
+// biome-ignore-all lint/performance/noBarrelFile: The library's existing public entry must preserve its exports.
+import { createSeededRandom, hashAvatarSeed } from "./seed";
+import {
+	type ConcentrixAvatarResult,
+	type ConcentrixOptions,
+	renderConcentrix,
+	validateConcentrixOptions,
+} from "./styles/concentrix";
+import {
+	type OrbesAvatarResult,
+	type OrbesOptions,
+	renderOrbes,
+	validateOrbesOptions,
+} from "./styles/orbes";
+import { definedOptions, itemAt, validatePalette } from "./styles/shared";
+import {
+	renderYarnz,
+	validateYarnzOptions,
+	YARNZ_PALETTES,
+	type YarnzAvatarResult,
+	type YarnzOptions,
+} from "./styles/yarnz";
+
+export { createSeededRandom, hashAvatarSeed } from "./seed";
+export {
+	CONCENTRIX_COMBINATIONS,
+	CONCENTRIX_PALETTES,
+	CONCENTRIX_SURFACES,
+	CONCENTRIX_TRAITS,
+	type ConcentrixAvatarResult,
+	type ConcentrixChoices,
+	type ConcentrixOptions,
+} from "./styles/concentrix";
+export {
+	ORBES_COMBINATIONS,
+	ORBES_PALETTES,
+	ORBES_TRAITS,
+	type OrbesAvatarResult,
+	type OrbesChoices,
+	type OrbesOptions,
+} from "./styles/orbes";
+export {
+	YARNZ_COMBINATIONS,
+	YARNZ_PALETTES,
+	YARNZ_TRAITS,
+	type YarnzAvatarResult,
+	type YarnzChoices,
+	type YarnzOptions,
+} from "./styles/yarnz";
+
+export const AVATAR_VARIANTS = [
+	"blobz",
+	"concentrix",
+	"yarnz",
+	"orbes",
+] as const;
+export type AvatarVariant = (typeof AVATAR_VARIANTS)[number];
 export const AVATAR_CHOICES = {
 	brows: [
 		"none",
@@ -20,7 +77,6 @@ export const AVATAR_CHOICES = {
 		"distorted",
 		"grumpy",
 		"uneven",
-		"oval",
 		"side-eye",
 		"crossed",
 		"shocked",
@@ -30,15 +86,11 @@ export const AVATAR_CHOICES = {
 	look: ["centre", "left", "right", "up", "down"],
 	mouth: [
 		"smile",
-		"flat",
 		"open",
-		"frown",
-		"oh",
 		"smirk",
 		"tongue out",
 		"grin",
 		"buck teeth",
-		"wobbly",
 		"wide smile",
 		"uwu",
 		"angry",
@@ -69,7 +121,17 @@ export const AVATAR_CHOICES = {
 } as const;
 
 export const CHOICE_LABELS = AVATAR_CHOICES;
-export const AVATAR_COMBINATION_COUNT = 5_159_700_000;
+export const AVATAR_COMBINATION_COUNT =
+	AVATAR_CHOICES.shape.length *
+	2 *
+	AVATAR_CHOICES.eyes.length *
+	AVATAR_CHOICES.look.length *
+	AVATAR_CHOICES.gap.length *
+	AVATAR_CHOICES.mouth.length *
+	AVATAR_CHOICES.brows.length *
+	25 *
+	15 *
+	15;
 export const DEFAULT_AVATAR_PALETTE = ["#f2f1f4", "#7c6cf2"] as const;
 
 export type AvatarFrame = "circle" | "rounded" | "square";
@@ -110,6 +172,42 @@ export type AvatarLook = (typeof AVATAR_CHOICES.look)[number];
 export type AvatarMouth = (typeof AVATAR_CHOICES.mouth)[number];
 export type AvatarShape = (typeof AVATAR_CHOICES.shape)[number];
 
+// Keep the original seed slots and SVG identifiers for surviving expressions.
+// Retired slots resolve to a supported expression rather than reshuffling seeds.
+const EYE_SEED_SLOTS = [
+	"big",
+	"dots",
+	"sleepy",
+	"happy",
+	"wink",
+	"squint",
+	"distorted",
+	"grumpy",
+	"uneven",
+	"dots",
+	"side-eye",
+	"crossed",
+	"shocked",
+	"peep wink",
+] as const satisfies readonly AvatarEye[];
+const MOUTH_SEED_SLOTS = [
+	"smile",
+	"smirk",
+	"open",
+	"angry",
+	"open",
+	"smirk",
+	"tongue out",
+	"grin",
+	"buck teeth",
+	"smile",
+	"wide smile",
+	"uwu",
+	"angry",
+] as const satisfies readonly AvatarMouth[];
+const EYE_SVG_IDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13] as const;
+const MOUTH_SVG_IDS = [0, 2, 5, 6, 7, 8, 10, 11, 12] as const;
+
 export interface CustomAvatarChoices {
 	readonly bodyTilt: number;
 	readonly brows: AvatarBrow;
@@ -124,6 +222,20 @@ export interface CustomAvatarChoices {
 	readonly mirrored: boolean;
 	readonly mouth: AvatarMouth;
 	readonly shape: AvatarShape;
+}
+
+/** Optional semantic overrides; unspecified traits remain name-generated. */
+export type BlobzOptions = Partial<
+	Omit<CustomAvatarChoices, "facePosition">
+> & {
+	readonly facePosition?: Partial<CustomAvatarChoices["facePosition"]>;
+};
+
+export interface AvatarVariantOptions {
+	readonly blobz: BlobzOptions;
+	readonly concentrix: ConcentrixOptions;
+	readonly orbes: OrbesOptions;
+	readonly yarnz: YarnzOptions;
 }
 
 export interface GeneratedAvatarDefinition {
@@ -164,6 +276,8 @@ export interface AvatarRenderResult {
 
 export interface AvatarResult extends AvatarRenderResult {
 	readonly hash: number;
+	readonly options: CustomAvatarChoices;
+	readonly variant: "blobz";
 }
 
 export interface CustomAvatarResult extends AvatarRenderResult {
@@ -174,8 +288,51 @@ export interface CreateAvatarOptions {
 	readonly choices?: AvatarChoiceOverrides | null;
 	readonly frame?: AvatarFrame;
 	readonly name: unknown;
+	readonly options?: BlobzOptions;
+	readonly palette?: AvatarPalette;
+	readonly variant?: "blobz";
+}
+
+interface SharedVariantOptions {
+	readonly choices?: null;
+	readonly frame?: AvatarFrame;
+	readonly name: unknown;
 	readonly palette?: AvatarPalette;
 }
+
+export interface CreateConcentrixAvatarOptions extends SharedVariantOptions {
+	readonly options?: ConcentrixOptions;
+	readonly variant: "concentrix";
+}
+
+export interface CreateYarnzAvatarOptions extends SharedVariantOptions {
+	readonly options?: YarnzOptions;
+	readonly variant: "yarnz";
+}
+
+export interface CreateOrbesAvatarOptions extends SharedVariantOptions {
+	readonly options?: OrbesOptions;
+	readonly variant: "orbes";
+}
+
+/** Allows a runtime variant switch without variant-specific overrides. */
+export interface CreateDynamicAvatarOptions extends SharedVariantOptions {
+	readonly options?: never;
+	readonly variant: AvatarVariant;
+}
+
+export type AvatarGenerationOptions =
+	| CreateAvatarOptions
+	| CreateConcentrixAvatarOptions
+	| CreateYarnzAvatarOptions
+	| CreateOrbesAvatarOptions
+	| CreateDynamicAvatarOptions;
+
+export type GeneratedAvatarResult =
+	| AvatarResult
+	| ConcentrixAvatarResult
+	| YarnzAvatarResult
+	| OrbesAvatarResult;
 
 export interface CreateCustomAvatarOptions {
 	readonly choices: CustomAvatarChoices;
@@ -270,34 +427,6 @@ const getItem = <Item>(items: readonly Item[], index: number): Item => {
 		);
 	}
 	return item;
-};
-
-export const hashAvatarSeed = (value: string, seed = 0): number => {
-	let first = 0xde_ad_be_ef ^ seed;
-	let second = 0x41_c6_ce_57 ^ seed;
-	for (let index = 0; index < value.length; index += 1) {
-		const character = value.charCodeAt(index);
-		first = Math.imul(first ^ character, 2_654_435_761);
-		second = Math.imul(second ^ character, 1_597_334_677);
-	}
-	first =
-		Math.imul(first ^ (first >>> 16), 2_246_822_507) ^
-		Math.imul(second ^ (second >>> 13), 3_266_489_909);
-	second =
-		Math.imul(second ^ (second >>> 16), 2_246_822_507) ^
-		Math.imul(first ^ (first >>> 13), 3_266_489_909);
-	return 4_294_967_296 * (2_097_151 & second) + (first >>> 0);
-};
-
-export const createSeededRandom = (seed: number): (() => number) => {
-	let state = seed;
-	return () => {
-		state |= 0;
-		state = (state + 0x6d_2b_79_f5) | 0;
-		let value = Math.imul(state ^ (state >>> 15), 1 | state);
-		value ^= value + Math.imul(value ^ (value >>> 7), 61 | value);
-		return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
-	};
 };
 
 const toRgb = (hex: string): Rgb => {
@@ -606,8 +735,6 @@ const renderAvatar = ({
 			`<path d="M${x - 4.8 * side} -4.1L${x + 4.8 * side} -0.9" ${stroke(2)}/>`
 		);
 	};
-	const oval = (x: number) =>
-		`<ellipse cx="${x}" cy="-2" rx="3.7" ry="4.7" fill="${ink}"/><circle cx="${x + 1.2}" cy="-3.6" r="1.1" fill="${darkBlob ? "#1b1b1b" : "#fff"}"/>`;
 	const lidded = (x: number, clipId: string) =>
 		`<clipPath id="${clipId}"><polygon points="${x - 9},-3.5 ${x + 9},-3.5 ${x + 9},9 ${x - 9},9"/></clipPath>` +
 		`<g clip-path="url(#${clipId})"><circle cx="${x}" cy="-2" r="7.2" fill="#fff"/><circle cx="${x + look[0] * 1.5}" cy="${1 + look[1] * 0.5}" r="3.8" fill="${pupil}"/></g>` +
@@ -641,7 +768,6 @@ const renderAvatar = ({
 			distortedEye(leftX, 1) + distortedEye(rightX, -1),
 			grumpy(leftX, 1) + grumpy(rightX, -1),
 			big(leftX, -3.5, 8) + big(rightX, -0.5, 5.6),
-			oval(leftX) + oval(rightX),
 			lidded(leftX, `${id}c`) + lidded(rightX, `${id}d`),
 			cross(leftX, 1) + cross(rightX, -1),
 			shocked(leftX) + shocked(rightX),
@@ -673,15 +799,11 @@ const renderAvatar = ({
 	const mouth = getItem(
 		[
 			`<path d="M-3.2 ${mouthY}Q0 ${mouthY + 3.8} 3.2 ${mouthY}" ${stroke(2.2)}/>`,
-			`<path d="M-2.6 ${mouthY + 1}H2.6" ${stroke(2.2)}/>`,
 			openMouth(4.4, 7.2, 6.2, false),
-			`<path d="M-3 ${mouthY + 2}Q0 ${mouthY - 1.6} 3 ${mouthY + 2}" ${stroke(2.2)}/>`,
-			`<ellipse cx="0" cy="${mouthY + 1}" rx="2" ry="2.5" fill="${ink}"/>`,
 			`<path d="M-3 ${mouthY}Q0.5 ${mouthY + 4} 3.5 ${mouthY - 1}" ${stroke(2.2)}/>`,
 			`<path d="M0.4 9.2V13.2a2.4 2.4 0 0 0 4.8 0V8.6Z" fill="#ff7a93"/><path d="M-5.5 7Q0 13 5.5 7" ${stroke(2.2)}/>`,
 			openMouth(7, 7.8, 5.6, true),
 			`<path d="M-4 7.5H4" ${stroke(2.2)}/><rect x="-2.6" y="8" width="2.4" height="3.2" rx=".7" fill="#fff" stroke="${pupil}" stroke-width=".8"/><rect x=".2" y="8" width="2.4" height="3.2" rx=".7" fill="#fff" stroke="${pupil}" stroke-width=".8"/>`,
-			`<path d="M-5 8Q-2.5 5 0 8T5 8" ${stroke(2.2)}/>`,
 			`<path d="M-7 5.4Q0 14.6 7 5.4" ${stroke(2.4)}/>`,
 			`<path d="M-7.2 5.4C-8 11.4 -1.8 12.6 -0.5 7.2C0.5 10.4 3.2 11 5.2 9.6C6.4 8.7 7 7.2 7 5.6" ${stroke(2.4)}/>`,
 			`<path d="M-3.4 4.4V7.4Q-3.6 9.6 -6 11.4M3.4 4.4V7.4Q3.6 9.6 6 11.4M-3.4 8.2Q0 10.2 3.4 8.2" ${stroke(2.4)}/>`,
@@ -745,7 +867,7 @@ const renderAvatar = ({
 		{
 			at: eyeI + 1,
 			label: "Eyes",
-			of: 14,
+			of: AVATAR_CHOICES.eyes.length,
 			value: getItem(AVATAR_CHOICES.eyes, eyeI),
 		},
 		{
@@ -785,14 +907,10 @@ const renderAvatar = ({
 	return { choices, combos, features, key, svg };
 };
 
-export const makeAvatar = (
-	input: unknown,
-	colours: AvatarPalette,
-	frame: AvatarFrame = "rounded",
-	overrides: AvatarChoiceOverrides | null = null
-): AvatarResult => {
-	const key = String(input).trim().toLowerCase();
-	const hash = hashAvatarSeed(key);
+const resolveGeneratedChoices = (
+	hash: number,
+	overrides: AvatarChoiceOverrides | null
+): AvatarChoices => {
 	const random = createSeededRandom(
 		(hash % 4_294_967_296) ^ Math.floor(hash / 4_294_967_296)
 	);
@@ -801,9 +919,13 @@ export const makeAvatar = (
 	random();
 	random();
 	let shapeI = integer(21);
-	let eyeI = integer(14);
+	let eyeI = AVATAR_CHOICES.eyes.indexOf(
+		getItem(EYE_SEED_SLOTS, integer(EYE_SEED_SLOTS.length))
+	);
 	let lookI = integer(5);
-	let mouthI = integer(AVATAR_CHOICES.mouth.length);
+	let mouthI = AVATAR_CHOICES.mouth.indexOf(
+		getItem(MOUTH_SEED_SLOTS, integer(MOUTH_SEED_SLOTS.length))
+	);
 	let tiltI = integer(15);
 	let dxI = integer(5);
 	let dyI = integer(3);
@@ -813,7 +935,7 @@ export const makeAvatar = (
 	let faceTiltI = integer(25);
 	if (overrides) {
 		shapeI = choiceOrFallback(overrides.shapeI, 21, shapeI);
-		eyeI = choiceOrFallback(overrides.eyeI, 14, eyeI);
+		eyeI = choiceOrFallback(overrides.eyeI, AVATAR_CHOICES.eyes.length, eyeI);
 		lookI = choiceOrFallback(overrides.lookI, 5, lookI);
 		mouthI = choiceOrFallback(
 			overrides.mouthI,
@@ -832,7 +954,7 @@ export const makeAvatar = (
 		);
 		faceTiltI = choiceOrFallback(overrides.faceTiltI, 25, faceTiltI);
 	}
-	const choices: AvatarChoices = {
+	return {
 		browI,
 		dxI,
 		dyI,
@@ -845,9 +967,42 @@ export const makeAvatar = (
 		shapeI,
 		tiltI,
 	};
-	const id = `fp${hash.toString(36)}-${shapeI}-${eyeI}-${mouthI}-${gapI}${frame.charAt(0)}`;
+};
+
+const renderGeneratedAvatar = (
+	key: string,
+	hash: number,
+	colours: AvatarPalette,
+	frame: AvatarFrame,
+	choices: AvatarChoices
+): AvatarResult => {
+	const { shapeI, eyeI, mouthI, gapI } = choices;
+	const id = `fp${hash.toString(36)}-${shapeI}-${getItem(EYE_SVG_IDS, eyeI)}-${getItem(MOUTH_SVG_IDS, mouthI)}-${gapI}${frame.charAt(0)}`;
 	const avatar = renderAvatar({ choices, colours, frame, id, key });
-	return { ...avatar, hash, key };
+	return {
+		...avatar,
+		hash,
+		key,
+		options: toCustomAvatarChoices(choices),
+		variant: "blobz",
+	};
+};
+
+export const makeAvatar = (
+	input: unknown,
+	colours: AvatarPalette,
+	frame: AvatarFrame = "rounded",
+	overrides: AvatarChoiceOverrides | null = null
+): AvatarResult => {
+	const key = String(input).trim().toLowerCase();
+	const hash = hashAvatarSeed(key);
+	return renderGeneratedAvatar(
+		key,
+		hash,
+		colours,
+		frame,
+		resolveGeneratedChoices(hash, overrides)
+	);
 };
 
 export const DEFAULT_CUSTOM_AVATAR_CHOICES = {
@@ -973,9 +1128,9 @@ export const createCustomAvatar = ({
 	const choices = toAvatarChoices(customChoices);
 	const signature = [
 		choices.shapeI,
-		choices.eyeI,
+		getItem(EYE_SVG_IDS, choices.eyeI),
 		choices.lookI,
-		choices.mouthI,
+		getItem(MOUTH_SVG_IDS, choices.mouthI),
 		choices.tiltI,
 		choices.dxI,
 		choices.dyI,
@@ -998,10 +1153,166 @@ export const createCustomAvatar = ({
 	return { ...avatar, key: "custom avatar" };
 };
 
-export const createAvatar = ({
+/** Stable, name-selected colors for the explicitly selected Blobz variant. */
+export const BLOBZ_PALETTES = Object.freeze([
+	YARNZ_PALETTES.Berry,
+	YARNZ_PALETTES.Bubblegum,
+	YARNZ_PALETTES.Citrus,
+	YARNZ_PALETTES.Cocoa,
+	YARNZ_PALETTES.Coral,
+	YARNZ_PALETTES.Fern,
+	YARNZ_PALETTES.Grape,
+	YARNZ_PALETTES.Indigo,
+	YARNZ_PALETTES.Lake,
+	YARNZ_PALETTES.Lemon,
+	YARNZ_PALETTES.Mango,
+	YARNZ_PALETTES.Mint,
+	YARNZ_PALETTES.Peach,
+	YARNZ_PALETTES.Plum,
+	YARNZ_PALETTES.Sky,
+	YARNZ_PALETTES.Violet,
+]);
+
+const resolveBlobzPalette = (key: string): AvatarPalette =>
+	itemAt(
+		BLOBZ_PALETTES,
+		hashAvatarSeed(`blobz:palette:1:${key}`) % BLOBZ_PALETTES.length
+	);
+
+const mergeBlobzOptions = (
+	choices: AvatarChoices,
+	options: BlobzOptions
+): AvatarChoices => {
+	const base = toCustomAvatarChoices(choices);
+	const overrides = definedOptions(options);
+	for (const key of Object.keys(overrides)) {
+		if (!Object.hasOwn(DEFAULT_CUSTOM_AVATAR_CHOICES, key)) {
+			throw new RangeError(`Unknown Blobz avatar option: ${key}.`);
+		}
+	}
+	if (overrides.facePosition !== undefined) {
+		const position = overrides.facePosition;
+		if (
+			!position ||
+			typeof position !== "object" ||
+			Object.keys(position).some((key) => key !== "x" && key !== "y")
+		) {
+			throw new RangeError("Face position only accepts x and y coordinates.");
+		}
+	}
+	return toAvatarChoices({
+		...base,
+		...overrides,
+		facePosition: {
+			...base.facePosition,
+			...definedOptions(overrides.facePosition),
+		},
+	});
+};
+
+const isOptionsObject = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" &&
+	value !== null &&
+	!Array.isArray(value) &&
+	(Object.getPrototypeOf(value) === Object.prototype ||
+		Object.getPrototypeOf(value) === null);
+
+/** Validate untrusted semantic overrides without generating an SVG. */
+export function assertAvatarOptions<Variant extends AvatarVariant>(
+	variant: Variant,
+	options: unknown
+): asserts options is AvatarVariantOptions[Variant] {
+	if (!isOptionsObject(options)) {
+		throw new TypeError("Avatar options must be an object.");
+	}
+
+	switch (variant) {
+		case "blobz": {
+			if (
+				options.facePosition !== undefined &&
+				!isOptionsObject(options.facePosition)
+			) {
+				throw new TypeError("Face position must be an object.");
+			}
+			// The merge validates each provided trait against the same catalogue
+			// and numeric constraints as generation, without rendering.
+			mergeBlobzOptions(
+				toAvatarChoices(DEFAULT_CUSTOM_AVATAR_CHOICES),
+				options as BlobzOptions
+			);
+			break;
+		}
+		case "concentrix":
+			validateConcentrixOptions(definedOptions(options));
+			break;
+		case "yarnz":
+			validateYarnzOptions(definedOptions(options));
+			break;
+		case "orbes":
+			validateOrbesOptions(definedOptions(options));
+			break;
+		default:
+			throw new RangeError("Unknown avatar variant.");
+	}
+}
+
+const createBlobzAvatar = ({
 	name,
-	palette = DEFAULT_AVATAR_PALETTE,
+	palette,
 	frame = "rounded",
 	choices = null,
-}: CreateAvatarOptions): AvatarResult =>
-	makeAvatar(name, palette, frame, choices);
+	options,
+	variant,
+}: CreateAvatarOptions): AvatarResult => {
+	const key = String(name).trim().toLowerCase();
+	const hash = hashAvatarSeed(key);
+	const colours =
+		palette ??
+		(variant === "blobz" ? resolveBlobzPalette(key) : DEFAULT_AVATAR_PALETTE);
+	const seeded = resolveGeneratedChoices(hash, choices);
+	const resolved = options ? mergeBlobzOptions(seeded, options) : seeded;
+	return renderGeneratedAvatar(key, hash, colours, frame, resolved);
+};
+
+export function createAvatar(options: CreateAvatarOptions): AvatarResult;
+export function createAvatar(
+	options: CreateConcentrixAvatarOptions
+): ConcentrixAvatarResult;
+export function createAvatar(
+	options: CreateYarnzAvatarOptions
+): YarnzAvatarResult;
+export function createAvatar(
+	options: CreateOrbesAvatarOptions
+): OrbesAvatarResult;
+export function createAvatar(
+	options: AvatarGenerationOptions
+): GeneratedAvatarResult;
+export function createAvatar(
+	options: AvatarGenerationOptions
+): GeneratedAvatarResult {
+	const { name, palette, frame = "rounded", variant } = options;
+	if (variant === undefined) {
+		// Keep the original palette behavior and numeric choices for legacy callers.
+		return createBlobzAvatar({ ...options, variant });
+	}
+	if (palette !== undefined) {
+		validatePalette(palette);
+	}
+	if (!(frame === "circle" || frame === "rounded" || frame === "square")) {
+		throw new RangeError(`Unknown avatar frame: ${String(frame)}.`);
+	}
+	if (variant === "blobz") {
+		return createBlobzAvatar({ ...options, variant });
+	}
+	const key = String(name).trim().toLowerCase();
+	if (options.variant === "concentrix") {
+		return renderConcentrix(key, frame, palette, options.options);
+	}
+	if (options.variant === "yarnz") {
+		return renderYarnz(key, frame, palette, options.options);
+	}
+	if (options.variant === "orbes") {
+		return renderOrbes(key, frame, palette, options.options);
+	}
+	throw new RangeError(`Unknown avatar variant: ${String(variant)}.`);
+}

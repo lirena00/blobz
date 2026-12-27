@@ -4,6 +4,7 @@ import {
 	AVATAR_CHOICES,
 	AVATAR_COMBINATION_COUNT,
 	type AvatarFrame,
+	assertAvatarOptions,
 	createAvatar,
 	createCustomAvatar,
 	DEFAULT_CUSTOM_AVATAR_CHOICES,
@@ -21,7 +22,7 @@ describe("avatar-core", () => {
 
 		expect(avatar.key).toBe("janaki");
 		expect(avatar.hash).toBe(4_216_952_012_017_202);
-		expect(avatar.combos).toBe(5_159_700_000);
+		expect(avatar.combos).toBe(3_316_950_000);
 		expect(avatar.choices).toEqual({
 			browI: 6,
 			dxI: 2,
@@ -31,7 +32,7 @@ describe("avatar-core", () => {
 			flip: 1,
 			gapI: 1,
 			lookI: 0,
-			mouthI: 10,
+			mouthI: 6,
 			shapeI: 1,
 			tiltI: 0,
 		});
@@ -64,7 +65,7 @@ describe("avatar-core", () => {
 			flip: 1,
 			gapI: 2,
 			lookI: 4,
-			mouthI: 12,
+			mouthI: 8,
 			shapeI: 16,
 			tiltI: 14,
 		} as const;
@@ -88,18 +89,18 @@ describe("avatar-core", () => {
 
 	test("exposes the complete choice catalogue", () => {
 		expect(AVATAR_CHOICES.shape).toHaveLength(21);
-		expect(AVATAR_CHOICES.eyes).toHaveLength(14);
+		expect(AVATAR_CHOICES.eyes).toHaveLength(13);
 		expect(AVATAR_CHOICES.look).toHaveLength(5);
-		expect(AVATAR_CHOICES.mouth).toHaveLength(13);
+		expect(AVATAR_CHOICES.mouth).toHaveLength(9);
 		expect(AVATAR_CHOICES.brows).toHaveLength(8);
 		expect(AVATAR_CHOICES.gap).toHaveLength(3);
-		expect(AVATAR_COMBINATION_COUNT).toBe(5_159_700_000);
+		expect(AVATAR_COMBINATION_COUNT).toBe(3_316_950_000);
 		expect(AVATAR_COMBINATION_COUNT).toBe(
 			makeAvatar("catalogue", ["#f2f1f4", "#7c6cf2"]).combos
 		);
 	});
 
-	test("matches Faceprint v2 shading and features across every silhouette", () => {
+	test("keeps v2 shading and features stable across every silhouette", () => {
 		const matrix = createHash("sha256");
 		const frames: readonly AvatarFrame[] = ["rounded", "circle", "square"];
 		const bodies = [
@@ -129,12 +130,12 @@ describe("avatar-core", () => {
 								browI: (shapeI + colourI) % 8,
 								dxI: colourI % 5,
 								dyI: colourI % 3,
-								eyeI: (shapeI + colourI) % 14,
+								eyeI: (shapeI + colourI) % AVATAR_CHOICES.eyes.length,
 								faceTiltI: shapeI % 25,
 								flip,
 								gapI: colourI % 3,
 								lookI: colourI % 5,
-								mouthI: (shapeI + colourI) % 13,
+								mouthI: (shapeI + colourI) % AVATAR_CHOICES.mouth.length,
 								shapeI,
 								tiltI: shapeI % 15,
 							}
@@ -144,14 +145,37 @@ describe("avatar-core", () => {
 				}
 			}
 		}
-		// Captured from faceprint-v2 (3).html, omitting its unused blur filter.
+		// V2 renders the curated face catalogue across all frames and silhouettes.
 		expect(matrix.digest("hex")).toBe(
-			"636ee4df85c0d2fb07ca1f59157ac68863f90cfaf4877c99e0c49b43608ba21e"
+			"bfc1d4b28e9fd4c90c71b8134b965157bf75fe0f47d57354a2d7b34caf737b18"
 		);
 	});
 
+	test("rejects retired Blobz facial features and exposes every surviving trait", () => {
+		for (const mouth of ["flat", "frown", "wobbly", "oh"]) {
+			expect(() => assertAvatarOptions("blobz", { mouth })).toThrow();
+		}
+		expect(() => assertAvatarOptions("blobz", { eyes: "oval" })).toThrow();
+
+		for (const eyes of AVATAR_CHOICES.eyes) {
+			for (const mouth of AVATAR_CHOICES.mouth) {
+				const avatar = createAvatar({
+					name: "curated face",
+					options: { eyes, mouth },
+					variant: "blobz",
+				});
+				expect(avatar.options.eyes).toBe(eyes);
+				expect(avatar.options.mouth).toBe(mouth);
+				expect(avatar.svg).toContain("<svg");
+			}
+		}
+	});
+
 	test("keeps all SVG definition IDs unique for side-eye avatars", () => {
-		const { svg } = createAvatar({ choices: { eyeI: 10 }, name: "side-eye" });
+		const { svg } = createAvatar({
+			name: "side-eye",
+			options: { eyes: "side-eye" },
+		});
 		const ids = Array.from(svg.matchAll(/\bid="([^"]+)"/g), ([, id]) => id);
 		expect(new Set(ids).size).toBe(ids.length);
 		expect(svg).toContain("<linearGradient ");
@@ -192,7 +216,7 @@ describe("avatar-core", () => {
 			expect(avatar.features).toContainEqual({
 				at: avatar.choices.mouthI + 1,
 				label: "Mouth",
-				of: 13,
+				of: 9,
 				value: mouth,
 			});
 		}

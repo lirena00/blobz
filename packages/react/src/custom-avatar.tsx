@@ -3,7 +3,7 @@ import {
 	type CustomAvatarResult,
 	createCustomAvatar,
 } from "@blobz/avatar-core";
-import type { ComponentPropsWithRef } from "react";
+import { type ComponentPropsWithRef, forwardRef } from "react";
 import { AvatarImage, type AvatarSize } from "./avatar-image";
 
 export type CustomAvatarValue = CustomAvatarDefinition;
@@ -21,30 +21,20 @@ export interface CustomAvatarProps
 	readonly size?: AvatarSize;
 }
 
-export function CustomAvatar({
-	alt,
-	decoding = "async",
-	definition,
-	draggable = false,
-	ref,
-	size = 80,
-	style,
-	...imageProps
-}: CustomAvatarProps) {
-	const avatar: CustomAvatarResult = createCustomAvatar(definition);
+// biome-ignore lint/suspicious/noReactForwardRef: Preserve image refs on React 18 and 19.
+export const CustomAvatar = forwardRef<HTMLImageElement, CustomAvatarProps>(
+	function CustomAvatarRender({ definition, ...imageProps }, ref) {
+		const avatar: CustomAvatarResult = createCustomAvatar(definition);
 
-	return (
-		<AvatarImage
-			{...imageProps}
-			alt={alt}
-			decoding={decoding}
-			draggable={draggable}
-			fallbackAlt="Custom blob avatar"
-			ref={ref}
-			size={size}
-			source="custom"
-			style={style}
-			svg={avatar.svg}
-		/>
-	);
-}
+		return (
+			<AvatarImage
+				{...imageProps}
+				fallbackAlt="Custom blob avatar"
+				imageRef={ref}
+				source="custom"
+				svg={avatar.svg}
+			/>
+		);
+	}
+);
+CustomAvatar.displayName = "CustomAvatar";
