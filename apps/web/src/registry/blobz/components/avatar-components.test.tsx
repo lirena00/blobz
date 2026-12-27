@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { createAvatar } from "@blobz/avatar-core";
+import { createAvatarDataUri } from "@blobz/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
 	Avatar,
+	AvatarArtVariantProvider,
 	AvatarBadge,
 	AvatarCount,
 	AvatarFallback,
@@ -19,6 +22,41 @@ const UNREAD_IMAGE = /aria-label="128 unread messages"[^>]*role="img"/;
 const ONLINE_IMAGE = /aria-label="Online"[^>]*role="img"/;
 
 describe("avatar composition", () => {
+	test("passes variant-specific options through fallbacks and block avatar sources", () => {
+		const source = {
+			name: "Janaki",
+			options: { palette: "Orchid", pattern: "burst", rays: 9 },
+			variant: "concentrix",
+		} as const;
+		const expected = createAvatarDataUri(createAvatar(source).svg);
+		const markup = renderToStaticMarkup(
+			<>
+				<Avatar>
+					<AvatarFallback {...source} />
+				</Avatar>
+				<ProfileCard avatar={source} name="Janaki" />
+			</>
+		);
+		expect(markup.split(expected)).toHaveLength(3);
+		expect(markup).not.toContain("options=");
+	});
+
+	test("supports an artwork preference without changing the root surface variant", () => {
+		const markup = renderToStaticMarkup(
+			<AvatarArtVariantProvider variant="concentrix">
+				<Avatar variant="outline">
+					<AvatarFallback name="Janaki" />
+				</Avatar>
+				<Avatar>
+					<AvatarFallback name="Vikram" variant="yarnz" />
+				</Avatar>
+			</AvatarArtVariantProvider>
+		);
+		expect(markup).toContain('data-variant="outline"');
+		expect(markup).toContain('alt="Concentrix avatar for janaki"');
+		expect(markup).toContain('alt="Yarnz avatar for vikram"');
+	});
+
 	test("renders a generated fallback with the inherited frame and an accessible description", () => {
 		const markup = renderToStaticMarkup(
 			<Avatar frame="square" size="lg">

@@ -2,23 +2,91 @@
 
 import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import {
+	type AvatarVariant,
 	Avatar as GeneratedAvatar,
 	type AvatarProps as GeneratedAvatarProps,
 } from "@blobz/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
-import { type ComponentProps, createContext, use } from "react";
+import { type ComponentProps, createContext, useContext, useMemo } from "react";
+
+export type {
+	AvatarVariant,
+	AvatarVariantOptions,
+	BlobzOptions,
+	ConcentrixOptions,
+	OrbesOptions,
+	YarnzOptions,
+} from "@blobz/react";
 
 export type AvatarFrame = NonNullable<GeneratedAvatarProps["frame"]>;
 export type AvatarStatus = "online" | "away" | "busy" | "offline";
 
-export interface AvatarSource
-	extends Pick<GeneratedAvatarProps, "name" | "palette" | "choices"> {
+type VariantArtwork<Variant extends AvatarVariant> =
+	Variant extends AvatarVariant
+		? Pick<
+				GeneratedAvatarProps<Variant>,
+				"choices" | "options" | "palette" | "variant"
+			>
+		: never;
+
+type AvatarArtwork =
+	| VariantArtwork<AvatarVariant>
+	| {
+			readonly choices?: null;
+			readonly options?: never;
+			readonly palette?: GeneratedAvatarProps["palette"];
+			readonly variant: AvatarVariant;
+	  };
+
+export type AvatarSource = AvatarArtwork & {
+	readonly name: GeneratedAvatarProps["name"];
 	readonly frame?: AvatarFrame;
 	readonly src?: string;
+};
+
+/** Render a block's source across client and server component boundaries. */
+export function AvatarSourceFallback({
+	alt,
+	source,
+}: {
+	readonly alt?: string;
+	readonly source: AvatarSource;
+}) {
+	const { frame, src, ...fallback } = source;
+	return <AvatarFallback {...fallback} alt={alt} />;
 }
 
 const AvatarFrameContext = createContext<AvatarFrame>("rounded");
+interface AvatarArtPreference {
+	readonly nativePalette: boolean;
+	readonly variant: AvatarVariant;
+}
+const AvatarArtVariantContext = createContext<AvatarArtPreference>({
+	nativePalette: false,
+	variant: "blobz",
+});
+
+/** Overrides the artwork for generated fallbacks inside a preview or app. */
+export function AvatarArtVariantProvider({
+	children,
+	nativePalette = false,
+	variant,
+}: {
+	readonly children: React.ReactNode;
+	readonly nativePalette?: boolean;
+	readonly variant: AvatarVariant;
+}) {
+	const preference = useMemo(
+		() => ({ nativePalette, variant }),
+		[nativePalette, variant]
+	);
+	return (
+		<AvatarArtVariantContext.Provider value={preference}>
+			{children}
+		</AvatarArtVariantContext.Provider>
+	);
+}
 
 const avatarVariants = cva(
 	"relative inline-flex shrink-0 select-none items-center justify-center align-middle text-sm [--avatar-inset:0px]",
@@ -60,7 +128,7 @@ function Avatar({
 	...props
 }: AvatarProps) {
 	return (
-		<AvatarFrameContext value={frame ?? "rounded"}>
+		<AvatarFrameContext.Provider value={frame ?? "rounded"}>
 			<AvatarPrimitive.Root
 				className={cn(avatarVariants({ frame, size, variant }), className)}
 				data-frame={frame}
@@ -69,7 +137,7 @@ function Avatar({
 				data-variant={variant}
 				{...props}
 			/>
-		</AvatarFrameContext>
+		</AvatarFrameContext.Provider>
 	);
 }
 
@@ -86,22 +154,58 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
 	);
 }
 
-export interface AvatarFallbackProps
-	extends AvatarPrimitive.Fallback.Props,
-		Pick<GeneratedAvatarProps, "alt" | "choices" | "palette"> {
-	readonly name?: GeneratedAvatarProps["name"];
+export type AvatarFallbackProps = AvatarPrimitive.Fallback.Props &
+	AvatarArtwork & {
+		readonly alt?: string;
+		readonly name?: GeneratedAvatarProps["name"];
+	};
+
+function resolveArtwork(
+	props: AvatarArtwork,
+	preference: AvatarArtPreference
+): AvatarArtwork {
+	const { choices, options, palette, variant } = props;
+	switch (variant) {
+		case "blobz":
+			return { choices, options, palette, variant };
+		case "concentrix":
+			return { options, palette, variant };
+		case "yarnz":
+			return { options, palette, variant };
+		case "orbes":
+			return { options, palette, variant };
+		default:
+			if (options !== undefined) {
+				return { choices, options, palette };
+			}
+			if (preference.variant === "blobz") {
+				return {
+					choices,
+					palette: preference.nativePalette ? undefined : palette,
+					variant: preference.nativePalette ? "blobz" : undefined,
+				};
+			}
+			return {
+				palette: preference.nativePalette ? undefined : palette,
+				variant: preference.variant,
+			};
+	}
 }
 
-function AvatarFallback({
-	alt,
-	children,
-	choices,
-	className,
-	name,
-	palette,
-	...props
-}: AvatarFallbackProps) {
-	const frame = use(AvatarFrameContext);
+function AvatarFallback(fallback: AvatarFallbackProps) {
+	const {
+		alt,
+		children,
+		choices,
+		className,
+		name,
+		options,
+		palette,
+		variant,
+		...props
+	} = fallback;
+	const frame = useContext(AvatarFrameContext);
+	const preference = useContext(AvatarArtVariantContext);
 	const generated = name !== undefined && children === undefined;
 	return (
 		<AvatarPrimitive.Fallback
@@ -116,12 +220,11 @@ function AvatarFallback({
 			{generated ? (
 				<GeneratedAvatar
 					alt={alt}
-					choices={choices}
 					className="block size-full object-cover"
 					frame={frame}
 					name={name}
-					palette={palette}
 					size="100%"
+					{...resolveArtwork(fallback, preference)}
 				/>
 			) : (
 				children

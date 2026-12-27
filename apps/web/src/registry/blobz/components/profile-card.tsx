@@ -2,9 +2,9 @@ import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 import {
 	Avatar,
-	AvatarFallback,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 } from "@/components/ui/avatar";
 import {
 	Card,
@@ -92,12 +92,7 @@ export function ProfileCard({
 				>
 					<Avatar className={styles.avatar} frame={avatar.frame} size="xl">
 						<AvatarImage alt="" src={avatar.src} />
-						<AvatarFallback
-							alt=""
-							choices={avatar.choices}
-							name={avatar.name}
-							palette={avatar.palette}
-						/>
+						<AvatarSourceFallback alt="" source={avatar} />
 					</Avatar>
 					{avatarBadge}
 				</div>
