@@ -18,7 +18,7 @@ yarn add @blobz/react
 bun add @blobz/react
 ```
 
-No stylesheet, account, API key or network request is required. Import the named exports from the package entry points. Both components render ordinary images with encoded SVG data URLs and work in Server Components. Use them directly, including in Next.js.
+No stylesheet, account, API key or network request is required. Import the named exports from the package entry points. Avatar renders ordinary images with encoded SVG data URLs and work in Server Components. Use them directly, including in Next.js.
 
 ## Choose the stable seed
 
@@ -29,6 +29,7 @@ export function UserAvatar({ id, displayName }: { id: string | number; displayNa
   return (
     <Avatar
       name={id}
+      variant="blobz"
       alt={`${displayName}'s avatar`}
       size={40}
       frame="circle"
@@ -39,7 +40,7 @@ export function UserAvatar({ id, displayName }: { id: string | number; displayNa
 ```
 
 - `name` is a string or number. Blobz converts it to a string, trims it and lowercases it. Prefer the stable ID, including zero. Avoid empty seeds and private emails. Set `alt=""` when an adjacent label identifies the person. The default alt text includes the normalized seed.
-- `frame` is `rounded` (default), `circle` or `square`. `palette` is a readonly pair of six-digit hex colors, background first, body second. The defaults are `#f2f1f4` and `#7c6cf2`.
+- `frame` is `rounded` (default), `circle` or `square`. `palette` is a readonly pair of six-digit hex colors, background first, body second. Explicit variants use name-seeded native palettes. Omitted variant preserves the legacy default colors.
 - `size` sets both dimensions. Numbers set intrinsic dimensions too. CSS lengths such as `"3rem"` use inline styles. Default is 80. Pass `className`, `style`, `loading`, `ref` or other normal image attributes. Avoid overriding `src`, `width` or `height`.
 
 ## Preserve existing photos
@@ -79,31 +80,18 @@ export function ProfilePhoto({ person }: { person: Person }) {
 
 Keep the project's image component when it already handles photos. If the project uses shadcn, see the [shadcn skill](https://blobz.lirena.in/skills/blobz-shadcn/SKILL.md) for its built-in fallback.
 
-## Customize the face
+## Customize the artwork
 
-Pin just the requested features with `choices={{ shapeI: 16, eyeI: 6, mouthI: 10 }}`. Omitted or invalid indexes fall back to the seed. Valid ranges are `shapeI` 0–20, `eyeI` 0–13, `lookI` 0–4, `mouthI` 0–12, `browI` 0–7, `gapI` 0–2, `tiltI` 0–14, `faceTiltI` 0–24, `dxI` 0–4, `dyI` 0–2 and `flip` 0–1.
-
-For a fully specified, serializable face, use the semantic API. Validate persisted JSON before rendering. Invalid semantic values throw.
+Choose one of the four variants: `blobz`, `concentrix`, `yarnz`, or `orbes`. Use semantic options to pin the traits you need; other traits remain seeded.
 
 ```tsx
-import { CustomAvatar, type CustomAvatarValue } from "@blobz/react/custom";
-
-const definition: CustomAvatarValue = {
-  type: "custom",
-  version: 1,
-  frame: "circle",
-  palette: ["#ffffff", "#12b76a"],
-  choices: {
-    shape: "leaf", eyes: "distorted", look: "centre", eyeSpacing: "medium",
-    mouth: "wide smile", brows: "quizzical", mirrored: false,
-    faceAngle: 2, bodyTilt: -4, facePosition: { x: 1, y: 0 },
-  },
-};
-
-export function SavedFace() {
-  return <CustomAvatar definition={definition} size={96} alt="Saved profile avatar" />;
-}
+<Avatar name={user.id} variant="blobz" options={{ eyes: "sleepy", mouth: "uwu" }} />
+<Avatar name={user.id} variant="concentrix" options={{ pattern: "sparkle", palette: "Orchid" }} />
+<Avatar name={user.id} variant="yarnz" options={{ winding: "crossed", curl: "loop" }} />
+<Avatar name={user.id} variant="orbes" options={{ lighting: "aurora", glow: 100 }} />
 ```
+
+The legacy choices and CustomAvatar APIs are still supported for backwards compatibility and planned for deprecation in a future release. New integrations should use variant and options. Preserve an explicit legacy palette when migrating an existing identity. See the [variants](https://blobz.lirena.in/docs/variants.md) and [migration guide](https://blobz.lirena.in/docs/migrate/blobz.md).
 
 ## Verify
 

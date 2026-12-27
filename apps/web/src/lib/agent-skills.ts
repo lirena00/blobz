@@ -6,7 +6,7 @@ export const AGENT_SKILLS = [
 	},
 	{
 		description:
-			"Install @blobz/react and render generated or custom faces locally.",
+			"Install @blobz/react and render all variants with semantic options locally.",
 		label: "React",
 		path: "/skills/blobz-react/SKILL.md",
 	},

@@ -11,10 +11,12 @@ Find the target app, its package manager and the existing avatar or profile comp
 
 Follow the user's explicit choice. Otherwise, use the existing stack and the required output. Read the matching skill if available locally or fetch its linked Markdown. The quick paths below work independently.
 
-- **[React](https://blobz.lirena.in/skills/blobz-react/SKILL.md)** for local rendering in React. Install `@blobz/react` with the app's package manager. Import `Avatar` from `@blobz/react` and render `<Avatar name={user.id} size={40} frame="circle" alt="" />` in the existing fallback. For a fully authored face use `CustomAvatar` from `@blobz/react/custom`. Both work in Server Components.
+- **[React](https://blobz.lirena.in/skills/blobz-react/SKILL.md)** for local rendering in React. Install `@blobz/react` with the app's package manager. Import `Avatar` from `@blobz/react` and render `<Avatar name={user.id} variant="blobz" size={40} frame="circle" alt="" />` in the existing fallback. Use semantic `options` for custom artwork. The legacy custom API is supported for backward compatibility and planned for deprecation. Avatar works in Server Components.
 - **[shadcn](https://blobz.lirena.in/skills/blobz-shadcn/SKILL.md)** for a configured shadcn project that needs editable UI primitives or blocks. Check `components.json` and inspect `npx shadcn@latest add @blobz/avatar --dry-run` before installing. Preserve local edits. Use `AvatarImage` for a photo and `AvatarFallback name={user.id}` for a generated face. Use the configured UI alias. Add the specific block only if needed.
 - **[Hosted API](https://blobz.lirena.in/skills/blobz-api/SKILL.md)** when a browser needs an image URL and the user has chosen the paid service. Ask for the active dashboard endpoint and the approved page origin when missing. Set `name` with `URLSearchParams` and use a native image with `crossorigin="anonymous"` or JSX `crossOrigin="anonymous"`. No API key is required. Keep private data out of the URL.
-- **Local SVG outside React** for a framework-free app without a hosted endpoint. Install `@blobz/avatar-core` and use `createAvatar({ name: user.id, frame: "circle" }).svg`. For an image source, use `data:image/svg+xml;charset=utf-8,` followed by `encodeURIComponent(svg)`.
+- **Local SVG outside React** for a framework-free app without a hosted endpoint. Install `@blobz/avatar-core` and use `createAvatar({ name: user.id, variant: "blobz", frame: "circle" }).svg`. For an image source, use `data:image/svg+xml;charset=utf-8,` followed by `encodeURIComponent(svg)`.
+
+Select `blobz`, `concentrix`, `yarnz`, or `orbes` explicitly and use variant-specific `options`. See the [variant reference](https://blobz.lirena.in/docs/variants.md).
 
 React, shadcn and the core package render locally. If the user only wants a fallback, avoid adding a paid dependency. Never start checkout or change account settings on an integration request alone.
 
