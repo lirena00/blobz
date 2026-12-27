@@ -1,6 +1,6 @@
 "use client";
 
-import { makeAvatar } from "@blobz/avatar-core";
+import { createAvatar } from "@blobz/avatar-core";
 import { Button } from "@blobz/ui/components/button";
 import {
 	DropdownMenu,
@@ -18,6 +18,7 @@ import {
 	LoaderCircle,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { useSiteVariant } from "@/components/site-variant";
 import { createPngBlob, downloadBlob } from "@/lib/avatar-export";
 import styles from "./hero-avatar-demo.module.css";
 import type { HeroAvatarValue } from "./hero-avatar-presets";
@@ -31,11 +32,12 @@ export function HeroAvatarExports({
 	readonly value: HeroAvatarValue;
 	readonly onMenuOpenChange: (open: boolean) => void;
 }) {
+	const { variant } = useSiteVariant();
 	const [copyOpen, setCopyOpen] = useState(false);
 	const [downloadOpen, setDownloadOpen] = useState(false);
 	const [pending, setPending] = useState(false);
 	const [status, setStatus] = useState({ key: "", message: "" });
-	const valueKey = `${value.name}|${value.palette.join("|")}|${value.frame}`;
+	const valueKey = `${variant}|${value.name}|${value.palette.join("|")}|${value.frame}`;
 	const message = status.key === valueKey ? status.message : "";
 	const fileName =
 		value.name
@@ -50,7 +52,14 @@ export function HeroAvatarExports({
 	const copySvg = useCallback(async () => {
 		try {
 			await navigator.clipboard.writeText(
-				makeAvatar(value.name, value.palette, value.frame).svg
+				createAvatar({
+					...value,
+					palette:
+						variant === "concentrix" || variant === "orbes"
+							? undefined
+							: value.palette,
+					variant,
+				}).svg
 			);
 			setStatus({ key: valueKey, message: "SVG copied" });
 		} catch {
@@ -59,12 +68,19 @@ export function HeroAvatarExports({
 				message: "Could not copy SVG. Try downloading it.",
 			});
 		}
-	}, [value, valueKey]);
+	}, [value, valueKey, variant]);
 	const copyPng = useCallback(async () => {
 		setPending(true);
 		try {
 			const png = await createPngBlob(
-				makeAvatar(value.name, value.palette, value.frame).svg
+				createAvatar({
+					...value,
+					palette:
+						variant === "concentrix" || variant === "orbes"
+							? undefined
+							: value.palette,
+					variant,
+				}).svg
 			);
 			await navigator.clipboard.write([
 				new ClipboardItem({ "image/png": png }),
@@ -78,22 +94,36 @@ export function HeroAvatarExports({
 		} finally {
 			setPending(false);
 		}
-	}, [value, valueKey]);
+	}, [value, valueKey, variant]);
 	const downloadSvg = useCallback(() => {
-		const { svg } = makeAvatar(value.name, value.palette, value.frame);
+		const { svg } = createAvatar({
+			...value,
+			palette:
+				variant === "concentrix" || variant === "orbes"
+					? undefined
+					: value.palette,
+			variant,
+		});
 		downloadBlob(
 			new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
-			`blobz-${fileName}.svg`
+			`${variant}-${fileName}.svg`
 		);
 		setStatus({ key: valueKey, message: "SVG downloaded" });
-	}, [fileName, value, valueKey]);
+	}, [fileName, value, valueKey, variant]);
 	const downloadPng = useCallback(async () => {
 		setPending(true);
 		try {
 			const png = await createPngBlob(
-				makeAvatar(value.name, value.palette, value.frame).svg
+				createAvatar({
+					...value,
+					palette:
+						variant === "concentrix" || variant === "orbes"
+							? undefined
+							: value.palette,
+					variant,
+				}).svg
 			);
-			downloadBlob(png, `blobz-${fileName}.png`);
+			downloadBlob(png, `${variant}-${fileName}.png`);
 			setStatus({ key: valueKey, message: "PNG downloaded" });
 		} catch {
 			setStatus({
@@ -103,7 +133,7 @@ export function HeroAvatarExports({
 		} finally {
 			setPending(false);
 		}
-	}, [fileName, value, valueKey]);
+	}, [fileName, value, valueKey, variant]);
 
 	return (
 		<div className={styles.exports}>

@@ -1,8 +1,7 @@
-import { Avatar } from "@blobz/react";
 import { ArrowUpRight, Check, Code2, Globe2 } from "lucide-react";
 import Link from "next/link";
-
 import SignInForm from "@/components/sign-in-form";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 
 const BENEFITS = [

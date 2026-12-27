@@ -1,6 +1,5 @@
 "use client";
 
-import { Avatar } from "@blobz/react";
 import { Input } from "@blobz/ui/components/input";
 import { AtSign, Heart, MessageCircle, Send, Sparkles } from "lucide-react";
 import {
@@ -9,12 +8,12 @@ import {
 	useCallback,
 	useState,
 } from "react";
-
 import styles from "@/app/landing.module.css";
 import {
 	DEFAULT_HOME_NAME,
 	useLandingName,
 } from "@/components/landing/landing-name";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 
 const SURFACE_CARD_CLASS = "relative min-w-0 rounded-2xl bg-card shadow-float";
@@ -59,6 +58,7 @@ const WHITESPACE_PATTERN = /\s+/;
 export function IdentitySurfaces() {
 	const { name, setName } = useLandingName();
 	const [paletteIndex, setPaletteIndex] = useState<number | null>(0);
+	const [paletteEdited, setPaletteEdited] = useState(false);
 	const [customPalette, setCustomPalette] = useState<readonly [string, string]>(
 		["#e8f7ff", "#38bdf8"]
 	);
@@ -79,6 +79,7 @@ export function IdentitySurfaces() {
 			const nextIndex = Number(event.currentTarget.dataset.paletteIndex);
 			if (Number.isInteger(nextIndex)) {
 				setPaletteIndex(nextIndex);
+				setPaletteEdited(true);
 			}
 		},
 		[]
@@ -91,6 +92,7 @@ export function IdentitySurfaces() {
 				slot === "background" ? [color, body] : [background, color]
 			);
 			setPaletteIndex(null);
+			setPaletteEdited(true);
 		},
 		[]
 	);
@@ -181,6 +183,7 @@ export function IdentitySurfaces() {
 					<div className="absolute top-13 left-[1.35rem] rounded-2xl bg-card p-1.5 max-[640px]:top-11 [&_img]:block">
 						<Avatar
 							alt={`${avatarName}'s Blobz avatar`}
+							customNativePalette={paletteEdited}
 							name={avatarName}
 							palette={palette}
 							size={88}
@@ -212,7 +215,13 @@ export function IdentitySurfaces() {
 					</div>
 					<div className="relative grid min-h-48 grid-cols-[auto_minmax(0,1fr)] items-center gap-[1.1rem] max-[640px]:min-h-[10.5rem]">
 						<div className="max-[640px]:[&_img]:!h-auto max-[640px]:[&_img]:!w-full rotate-[-4deg] rounded-[1.7rem] border border-border bg-secondary p-[0.35rem] max-[640px]:w-19 [&_img]:block">
-							<Avatar alt="" name={avatarName} palette={palette} size={104} />
+							<Avatar
+								alt=""
+								customNativePalette={paletteEdited}
+								name={avatarName}
+								palette={palette}
+								size={104}
+							/>
 						</div>
 						<div>
 							<p className="text-muted-foreground text-xs">Say hello to</p>
@@ -244,6 +253,9 @@ export function IdentitySurfaces() {
 								<Avatar
 									alt=""
 									className="rounded-[0.68rem] ring-1 ring-border"
+									customNativePalette={
+										paletteEdited && item.id === "profile-shipped"
+									}
 									name={item.name}
 									palette={item.palette}
 									size={36}
@@ -283,6 +295,7 @@ export function IdentitySurfaces() {
 						<Avatar
 							alt=""
 							className="rounded-[0.7rem]"
+							customNativePalette={paletteEdited}
 							name={avatarName}
 							palette={palette}
 							size={36}

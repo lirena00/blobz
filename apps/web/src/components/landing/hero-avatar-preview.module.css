@@ -137,6 +137,10 @@
 		drop-shadow(0 5px 4px rgb(24 60 85 / 12%));
 }
 
+.avatarImage[data-variant="orbes"] img {
+	filter: drop-shadow(0 5px 4px rgb(0 0 0 / 22%));
+}
+
 .editor {
 	display: flex;
 	gap: 0.5rem;

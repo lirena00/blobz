@@ -16,6 +16,10 @@
 	filter: url("#blobz-sticker-outline") drop-shadow(0 5px 4px rgb(0 0 0 / 22%));
 }
 
+.sticker[data-variant="orbes"] .stickerAvatar {
+	filter: drop-shadow(0 5px 4px rgb(0 0 0 / 22%));
+}
+
 .stickerName {
 	margin-top: 0.25rem;
 	opacity: 0;

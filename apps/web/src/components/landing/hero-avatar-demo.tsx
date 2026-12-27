@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar } from "@blobz/react";
+import { createAvatar } from "@blobz/avatar-core";
 import { Button } from "@blobz/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "@blobz/ui/components/field";
 import {
@@ -23,6 +23,10 @@ import {
 	useState,
 } from "react";
 import { useScramble } from "use-scramble";
+import {
+	SiteAvatar as Avatar,
+	useSiteVariant,
+} from "@/components/site-variant";
 import styles from "./hero-avatar-demo.module.css";
 import { HeroAvatarExports } from "./hero-avatar-exports";
 import {
@@ -87,6 +91,8 @@ function ScrambledName({ name }: { readonly name: string }) {
 
 export function HeroAvatarDemo() {
 	const nameInputId = useId();
+	const { variant } = useSiteVariant();
+	const nativePalette = variant === "concentrix" || variant === "orbes";
 	const { name, setName } = useLandingName();
 	const deckRef = useRef<HTMLElement | null>(null);
 	const animationsRef = useRef<Animation[]>([]);
@@ -322,6 +328,14 @@ export function HeroAvatarDemo() {
 						const depth = getDepth(index, activeIndex);
 						const active = depth === 0;
 						const avatarName = customName || preset.name;
+						const concentrixColors =
+							variant === "concentrix"
+								? createAvatar({ name: avatarName, variant }).choices
+								: null;
+						const orbesColors =
+							variant === "orbes"
+								? createAvatar({ name: avatarName, variant }).choices
+								: null;
 						return (
 							<article
 								aria-hidden={!active}
@@ -357,7 +371,7 @@ export function HeroAvatarDemo() {
 										className={styles.avatar}
 										frame="square"
 										name={avatarName}
-										palette={preset.palette}
+										palette={nativePalette ? undefined : preset.palette}
 										size="100%"
 									/>
 									<div className={styles.cardFooter}>
@@ -365,9 +379,17 @@ export function HeroAvatarDemo() {
 											<span
 												aria-hidden="true"
 												className={styles.paletteDot}
-												style={{ backgroundColor: preset.palette[1] }}
+												style={{
+													backgroundColor:
+														concentrixColors?.outer ??
+														orbesColors?.band ??
+														preset.palette[1],
+												}}
 											/>
-											{preset.label} palette
+											{concentrixColors?.palette ??
+												orbesColors?.palette ??
+												preset.label}{" "}
+											palette
 										</span>
 										<span aria-hidden="true" className={styles.wordmark}>
 											blobz
@@ -394,7 +416,7 @@ export function HeroAvatarDemo() {
 								maxLength={42}
 								name="name"
 								onChange={handleNameChange}
-								placeholder="Try it here…"
+								placeholder="Try it hereâ€¦"
 								spellCheck={false}
 								value={name}
 							/>

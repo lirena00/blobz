@@ -1,14 +1,13 @@
-import { Avatar } from "@blobz/react";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-
 import { IdentitySurfaces } from "@/components/landing/identity-surfaces";
 import { LandingNameProvider } from "@/components/landing/landing-name";
 import { PersonalizedHero } from "@/components/landing/personalized-hero";
 import { Pricing } from "@/components/landing/pricing";
 import { WaysToUse } from "@/components/landing/ways-to-use";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 import { SponsorCard } from "@/components/sponsor-card";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 import { SPONSOR_URL } from "@/lib/site";
