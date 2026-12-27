@@ -64,9 +64,9 @@ describe("avatar request origin resolution", () => {
 
 	it("recognizes an explicit platform Origin header", () => {
 		const request = new Request(
-			"https://blobz.lirena.in/api/v1/avatars/example?name=Janaki",
-			{ headers: { Origin: platformOrigin } }
+			"https://blobz.lirena.in/api/v1/avatars/example?name=Janaki"
 		);
+		request.headers.set("Origin", platformOrigin);
 
 		expect(resolveAvatarRequestOrigin(request, platformOrigin)).toEqual({
 			isPlatformOrigin: true,
@@ -76,9 +76,9 @@ describe("avatar request origin resolution", () => {
 
 	it("keeps other valid origins subject to the account allowlist", () => {
 		const request = new Request(
-			"https://blobz.lirena.in/api/v1/avatars/example?name=Janaki",
-			{ headers: { Origin: "https://app.example.com" } }
+			"https://blobz.lirena.in/api/v1/avatars/example?name=Janaki"
 		);
+		request.headers.set("Origin", "https://app.example.com");
 
 		expect(resolveAvatarRequestOrigin(request, platformOrigin)).toEqual({
 			isPlatformOrigin: false,
@@ -91,9 +91,9 @@ describe("avatar request origin resolution", () => {
 			"https://api.example.com/api/v1/avatars/example?name=Janaki"
 		);
 		const invalidOriginRequest = new Request(
-			"https://blobz.lirena.in/api/v1/avatars/example?name=Janaki",
-			{ headers: { Origin: "null" } }
+			"https://blobz.lirena.in/api/v1/avatars/example?name=Janaki"
 		);
+		invalidOriginRequest.headers.set("Origin", "null");
 
 		expect(
 			resolveAvatarRequestOrigin(crossOriginRequest, platformOrigin)

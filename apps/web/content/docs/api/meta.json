@@ -4,6 +4,7 @@
   "icon": "api",
   "pages": [
     "quickstart",
+    "variant-options",
     "origins-and-security",
     "limits-and-errors",
     "reference"

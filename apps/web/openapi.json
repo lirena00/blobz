@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Blobz Hosted Avatar API",
-    "version": "1.0.0",
-    "description": "Render deterministic Blobz avatars through a browser-friendly SVG image endpoint. Each paid account receives one stable endpoint ID and approves up to five exact browser origins."
+    "version": "1.1.0",
+    "description": "Render deterministic Blobz, Concentrix, Yarnz, and Orbes avatars through a browser-friendly SVG image endpoint. Each paid account receives one stable endpoint ID and approves up to five exact browser origins."
   },
   "tags": [
     {
@@ -16,7 +16,7 @@
       "get": {
         "operationId": "render-avatar",
         "summary": "Render an avatar",
-        "description": "Returns a deterministic SVG avatar. Cross-origin browser requests must include an Origin header matching one of the account's approved origins. Requests from the Blobz deployment serving the docs are allowed automatically. Only successful responses consume the account-wide monthly allowance.",
+        "description": "Returns a deterministic SVG avatar in the selected variant. Existing URLs without a variant retain the original Blobz default palette. Cross-origin browser requests must include an Origin header matching one of the account's approved origins. Requests from the Blobz deployment serving the docs are allowed automatically. Only successful responses consume the account-wide monthly allowance.",
         "tags": ["Avatars"],
         "parameters": [
           {
@@ -54,10 +54,21 @@
             "example": "Janaki"
           },
           {
+            "name": "variant",
+            "in": "query",
+            "required": false,
+            "description": "Artwork variant. When omitted, the original Blobz defaults remain unchanged. Explicitly choosing a variant enables that variant's native name-generated palette unless a palette is supplied.",
+            "schema": {
+              "type": "string",
+              "enum": ["blobz", "concentrix", "yarnz", "orbes"]
+            },
+            "example": "concentrix"
+          },
+          {
             "name": "frame",
             "in": "query",
             "required": false,
-            "description": "The outer crop shape.",
+            "description": "The outer crop shape. Orbes is always circular and ignores this parameter.",
             "schema": {
               "type": "string",
               "enum": ["rounded", "circle", "square"],
@@ -68,13 +79,22 @@
             "name": "palette",
             "in": "query",
             "required": false,
-            "description": "Two comma-separated six-digit hex colours: background first, body second. A leading # is optional before each colour.",
+            "description": "Optional two-color palette (background first, body second), using six-digit hex colors with optional leading #. The background also accepts transparent or none. For Orbes the first color tints the dark internal shadow; the exterior is always transparent. When omitted, explicit variants use their native palettes; URLs without a variant use the legacy Blobz palette #f2f1f4,#7c6cf2.",
             "schema": {
               "type": "string",
-              "default": "#f2f1f4,#7c6cf2",
-              "pattern": "^#?[0-9a-fA-F]{6},#?[0-9a-fA-F]{6}$"
+              "pattern": "^(?:#?[0-9a-fA-F]{6}|transparent|none),#?[0-9a-fA-F]{6}$"
             },
             "example": "#eef9ff,#38bdf8"
+          },
+          {
+            "name": "options",
+            "in": "query",
+            "required": false,
+            "description": "A URL-encoded JSON object containing optional semantic overrides for the selected variant. Use the same property names and values as avatar-core and @blobz/react. Unknown keys or invalid values return 422. When variant is omitted, Blobz options apply.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "{\"pattern\":\"burst\",\"rays\":9}"
           },
           {
             "name": "size",
@@ -95,24 +115,35 @@
             "headers": {
               "Access-Control-Allow-Origin": {
                 "description": "The approved account origin or trusted platform origin echoed exactly.",
-                "schema": { "type": "string" }
+                "schema": {
+                  "type": "string"
+                }
               },
               "RateLimit-Limit": {
                 "description": "The monthly account allowance.",
-                "schema": { "type": "integer" }
+                "schema": {
+                  "type": "integer"
+                }
               },
               "RateLimit-Remaining": {
                 "description": "Successful requests remaining in the current usage window.",
-                "schema": { "type": "integer", "minimum": 0 }
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
               },
               "RateLimit-Reset": {
                 "description": "Unix timestamp, in seconds, when the current usage window resets.",
-                "schema": { "type": "integer" }
+                "schema": {
+                  "type": "integer"
+                }
               }
             },
             "content": {
               "image/svg+xml": {
-                "schema": { "type": "string" },
+                "schema": {
+                  "type": "string"
+                },
                 "example": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 80 80\" width=\"80\" height=\"80\">...</svg>"
               }
             }
@@ -121,7 +152,9 @@
             "description": "The Origin header is missing from a non-platform request or unapproved, or the subscription is inactive.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
                 "examples": {
                   "originRequired": {
                     "value": {
@@ -143,7 +176,9 @@
             "description": "The endpoint ID does not exist or has been revoked.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
                 "example": {
                   "code": "endpoint_not_found",
                   "error": "Image endpoint not found."
@@ -155,7 +190,9 @@
             "description": "The complete request URL is longer than 4096 characters.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
                 "example": {
                   "code": "invalid_request",
                   "error": "Image URL is too long."
@@ -164,10 +201,12 @@
             }
           },
           "422": {
-            "description": "A required parameter is missing, unknown, repeated, or malformed.",
+            "description": "A required parameter is missing, unknown, repeated, or malformed, or an option is not valid for the selected variant.",
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
                 "example": {
                   "code": "invalid_request",
                   "error": "Invalid avatar parameters."
@@ -180,12 +219,17 @@
             "headers": {
               "Retry-After": {
                 "description": "Seconds until the request can be retried.",
-                "schema": { "type": "integer", "minimum": 1 }
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
               }
             },
             "content": {
               "application/json": {
-                "schema": { "$ref": "#/components/schemas/Error" },
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
                 "examples": {
                   "monthlyQuota": {
                     "value": {
@@ -213,8 +257,12 @@
         "type": "object",
         "required": ["code", "error"],
         "properties": {
-          "code": { "type": "string" },
-          "error": { "type": "string" }
+          "code": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          }
         }
       }
     }
