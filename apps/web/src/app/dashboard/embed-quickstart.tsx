@@ -2,8 +2,10 @@
 "use client";
 
 import {
+	AVATAR_VARIANTS,
 	type AvatarFrame,
 	type AvatarPalette,
+	type AvatarVariant,
 	DEFAULT_AVATAR_PALETTE,
 } from "@blobz/avatar-core";
 import { Avatar } from "@blobz/react";
@@ -38,9 +40,12 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@blobz/ui/components/select";
+import { Switch } from "@blobz/ui/components/switch";
 import { CodeXmlIcon, CopyIcon, InfoIcon } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSiteVariant } from "@/components/site-variant";
+import { createEmbedAvatarUrl } from "@/lib/avatar-embed-url";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 import { AvatarPalettePicker } from "@/registry/blobz/avatar-palette-picker";
 
@@ -51,6 +56,12 @@ interface EmbedQuickstartProps {
 }
 
 const FRAMES = ["rounded", "circle", "square"] as const;
+const VARIANT_LABELS = {
+	blobz: "Blobz",
+	concentrix: "Concentrix",
+	orbes: "Orbes",
+	yarnz: "Yarnz",
+} as const satisfies Record<AvatarVariant, string>;
 const SAMPLE_NAME = getFirstName(DEMO_PEOPLE.janakiAmmal);
 
 export default function EmbedQuickstart({
@@ -59,18 +70,22 @@ export default function EmbedQuickstart({
 	hasApprovedOrigin,
 }: EmbedQuickstartProps) {
 	const [name, setName] = useState(SAMPLE_NAME);
+	const { variant, setVariant } = useSiteVariant();
+	const [useCustomPalette, setUseCustomPalette] = useState(false);
 	const [frame, setFrame] = useState<AvatarFrame>("rounded");
 	const [palette, setPalette] = useState<AvatarPalette>(DEFAULT_AVATAR_PALETTE);
 	const [size, setSize] = useState(80);
+	const selectedPalette = useCustomPalette ? palette : undefined;
+	const selectedFrame = variant === "orbes" ? "circle" : frame;
 	const imageUrl = endpoint
-		? new URL(`/api/v1/avatars/${endpoint.id}`, apiBaseUrl)
+		? createEmbedAvatarUrl(apiBaseUrl, endpoint.id, {
+				frame: selectedFrame,
+				name: name.trim() || SAMPLE_NAME,
+				palette: selectedPalette,
+				size,
+				variant,
+			})
 		: null;
-	if (imageUrl) {
-		imageUrl.searchParams.set("name", name.trim() || SAMPLE_NAME);
-		imageUrl.searchParams.set("frame", frame);
-		imageUrl.searchParams.set("palette", palette.join(","));
-		imageUrl.searchParams.set("size", String(size));
-	}
 	const snippet = imageUrl
 		? `<img src="${imageUrl.toString().replaceAll("&", "&amp;")}" crossorigin="anonymous" width="${size}" height="${size}" alt="Avatar" />`
 		: "";
@@ -101,15 +116,16 @@ export default function EmbedQuickstart({
 						)}
 						<div className="flex items-center gap-4 rounded-xl border border-border p-4">
 							<Avatar
-								alt="Preview of the generated Blobz avatar"
-								frame={frame}
+								alt={`Preview of the generated ${VARIANT_LABELS[variant]} avatar`}
+								frame={selectedFrame}
 								name={name.trim() || SAMPLE_NAME}
-								palette={palette}
+								palette={selectedPalette}
 								size={80}
+								variant={variant}
 							/>
 							<p className="text-muted-foreground text-sm">
-								Local preview. The same name, frame and palette create the same
-								hash-based avatar.
+								Local preview. The generated image URL uses the same variant and
+								appearance.
 							</p>
 						</div>
 						<FieldGroup className="gap-4">
@@ -125,6 +141,39 @@ export default function EmbedQuickstart({
 										value={name}
 									/>
 								</Field>
+								<Field>
+									<FieldLabel htmlFor="embed-variant">Variant</FieldLabel>
+									<Select
+										items={AVATAR_VARIANTS.map((value) => ({
+											label: VARIANT_LABELS[value],
+											value,
+										}))}
+										onValueChange={(value) => {
+											const next = AVATAR_VARIANTS.find(
+												(item) => item === value
+											);
+											if (next) {
+												setVariant(next);
+											}
+										}}
+										value={variant}
+									>
+										<SelectTrigger id="embed-variant">
+											<SelectValue />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectGroup>
+												{AVATAR_VARIANTS.map((value) => (
+													<SelectItem key={value} value={value}>
+														{VARIANT_LABELS[value]}
+													</SelectItem>
+												))}
+											</SelectGroup>
+										</SelectContent>
+									</Select>
+								</Field>
+							</div>
+							{variant === "orbes" ? null : (
 								<Field>
 									<FieldLabel htmlFor="embed-frame">Frame</FieldLabel>
 									<Select
@@ -154,13 +203,28 @@ export default function EmbedQuickstart({
 										</SelectContent>
 									</Select>
 								</Field>
-							</div>
-							<AvatarPalettePicker
-								className="blobz-embed-palette"
-								idPrefix="embed-palette"
-								onPaletteChange={setPalette}
-								palette={palette}
-							/>
+							)}
+							<Field orientation="horizontal">
+								<FieldLabel htmlFor="embed-custom-palette">
+									Use custom palette
+								</FieldLabel>
+								<Switch
+									checked={useCustomPalette}
+									id="embed-custom-palette"
+									onCheckedChange={setUseCustomPalette}
+								/>
+							</Field>
+							{useCustomPalette ? (
+								<AvatarPalettePicker
+									backgroundLabel={
+										variant === "orbes" ? "Shadow" : "Background"
+									}
+									className="blobz-embed-palette"
+									idPrefix="embed-palette"
+									onPaletteChange={setPalette}
+									palette={palette}
+								/>
+							) : null}
 							<Field className="max-w-32">
 								<FieldLabel htmlFor="embed-size">Size (px)</FieldLabel>
 								<Input
