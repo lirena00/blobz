@@ -1,22 +1,28 @@
 import { llms, loader } from "fumadocs-core/source";
+import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import {
 	ArrowRightLeftIcon,
 	BlocksIcon,
 	CloudIcon,
+	HistoryIcon,
 	type LucideIcon,
 	PackageIcon,
+	PaletteIcon,
 	ScaleIcon,
 } from "lucide-react";
 import { createElement, type ReactNode } from "react";
+import { z } from "zod";
 import { docsMarkdown } from "./docs-markdown";
 import { SITE_URL } from "./site";
 
 const docsSectionIcons = new Map<string, LucideIcon>([
 	["components", BlocksIcon],
 	["react", PackageIcon],
+	["variants", PaletteIcon],
 	["api", CloudIcon],
 	["compare", ScaleIcon],
+	["changelog", HistoryIcon],
 	["migrate", ArrowRightLeftIcon],
 ]);
 
@@ -36,6 +42,7 @@ const docs = defineDocs({
 		postprocess: {
 			includeProcessedMarkdown: true,
 		},
+		schema: pageSchema.extend({ lastUpdated: z.iso.date() }),
 	},
 });
 

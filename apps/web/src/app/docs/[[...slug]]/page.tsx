@@ -51,6 +51,7 @@ export async function generateMetadata({
 					width: 1200,
 				},
 			],
+			modifiedTime: page.data.lastUpdated,
 			siteName: "Blobz",
 			title: page.data.title,
 			type: "article",
@@ -135,6 +136,17 @@ export default async function DocumentationPage({
 					/>
 				</div>
 			</div>
+			<p className="text-muted-foreground text-xs">
+				Last updated{" "}
+				<time dateTime={page.data.lastUpdated}>
+					{new Intl.DateTimeFormat("en-US", {
+						day: "numeric",
+						month: "long",
+						timeZone: "UTC",
+						year: "numeric",
+					}).format(new Date(page.data.lastUpdated))}
+				</time>
+			</p>
 			<DocsBody className="text-[0.9375rem]">
 				<Content components={components} />
 			</DocsBody>

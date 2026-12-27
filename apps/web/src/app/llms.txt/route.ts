@@ -6,11 +6,15 @@ export const revalidate = false;
 
 const sections = [
 	{ prefix: "/docs", title: "Overview" },
+	{ prefix: "/docs/guide", title: "Getting started" },
+	{ prefix: "/docs/variants", title: "Avatar variants" },
+	{ prefix: "/docs/core", title: "Avatar core" },
 	{ prefix: "/docs/react", title: "React" },
 	{ prefix: "/docs/components", title: "shadcn components and blocks" },
 	{ prefix: "/docs/api", title: "Hosted API" },
 	{ prefix: "/docs/compare", title: "Comparisons" },
 	{ prefix: "/docs/migrate", title: "Migration guides" },
+	{ prefix: "/docs/changelog", title: "Changelog" },
 ] as const;
 
 export function GET() {
@@ -18,7 +22,7 @@ export function GET() {
 	const index = [
 		"# Blobz",
 		"",
-		"> Deterministic SVG avatars from a stable name or ID. React, shadcn and the framework-free renderer work locally. The paid API serves browser images from approved origins.",
+		"> Blobz is an open-source identity toolkit. Render deterministic SVG avatars with a variant and semantic options. React, shadcn and the framework-free renderer work locally. The paid API serves browser images from approved origins.",
 		"",
 		"## Agent skills",
 		"",

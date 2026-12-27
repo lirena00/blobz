@@ -1,52 +1,35 @@
 ---
+lastUpdated: "2026-12-27"
 title: React package
-description: Deterministic generated avatars and complete custom faces for React.
+description: Local deterministic avatars in four art styles with semantic options for React.
 ---
 
 import { Avatar } from "@blobz/react";
 
-`@blobz/react` renders Blobz avatars locally. It does not call the hosted API, require an account, or consume a request allowance.
+`@blobz/react` renders deterministic SVG avatars locally. It does not call the hosted API, require an account, or consume a request allowance.
 
 ```tsx
 import { Avatar } from "@blobz/react";
 
 export function ProfileAvatar() {
-  return <Avatar name="Janaki" size={64} />;
+  return <Avatar name="Janaki" variant="blobz" size={64} />;
 }
 ```
 
 <div className="not-prose my-8 flex flex-wrap gap-3">
-  <Avatar
-    frame="rounded"
-    name="Janaki"
-    palette={["#f2f1f4", "#7c6cf2"]}
-    size={88}
-  />
-  <Avatar
-    frame="circle"
-    name="Vikram"
-    palette={["#eef9ff", "#38bdf8"]}
-    size={88}
-  />
-  <Avatar
-    frame="square"
-    name="Kalpana"
-    palette={["#fff7ed", "#fb923c"]}
-    size={88}
-  />
+  <Avatar name="Janaki" variant="blobz" size={88} />
+  <Avatar name="Janaki" variant="concentrix" size={88} />
+  <Avatar name="Janaki" variant="yarnz" size={88} />
+  <Avatar name="Janaki" variant="orbes" size={88} />
 </div>
-
-Switching generators? See the [DiceBear](/docs/migrate/dicebear) and [Boring Avatars](/docs/migrate/boring-avatars) migration guides.
 
 ## Entry points
 
 | Import | Exports | Use it for |
 | --- | --- | --- |
-| `@blobz/react` | `Avatar`, `AvatarProps`, `AvatarSize`, `createAvatarDataUri` | Name-generated avatars and optional indexed overrides |
-| `@blobz/react/custom` | `CustomAvatar`, `CustomAvatarProps`, `CustomAvatarValue` | Complete semantic custom definitions |
+| `@blobz/react` | `Avatar`, `AvatarProps`, `AvatarComponentProps`, `AvatarVariant`, `AvatarVariantOptions`, `AvatarSize`, `createAvatarDataUri` | All variants and semantic customization |
+| `@blobz/react/custom` | `CustomAvatar`, `CustomAvatarProps`, `CustomAvatarValue` | Legacy complete Blobz face definitions |
 
-## Which component should I use?
+Use [Avatar](/docs/react/avatar) with [semantic options](/docs/react/generated-customization) for all new work. The legacy numeric `choices` prop and `CustomAvatar` remain supported for backwards compatibility, with deprecation planned for a future release. See [migration](/docs/migrate/blobz).
 
-- Use [`Avatar`](/docs/react/avatar) for the common “stable seed in, avatar out” flow.
-- Add [indexed choice overrides](/docs/react/generated-customization) when most features should stay generated but a few must be pinned.
-- Use [`CustomAvatar`](/docs/react/custom-avatar) for a complete, human-readable face definition.
+[Install the package](/docs/react/installation) or [explore the four variants](/docs/variants).

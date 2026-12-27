@@ -1,0 +1,77 @@
+---
+lastUpdated: "2026-12-27"
+title: Avatar Core
+description: Generate deterministic SVG avatars with TypeScript, without React or an API request.
+---
+
+Install the framework-independent engine:
+
+```bash
+bun add @blobz/avatar-core
+```
+
+```ts
+import { createAvatar } from "@blobz/avatar-core";
+
+const avatar = createAvatar({
+  name: "Janaki",
+  variant: "yarnz",
+  frame: "rounded",
+  options: { winding: "crossed", curl: "loop" },
+});
+
+avatar.svg;      // Complete SVG markup
+avatar.variant;  // The resolved art style
+avatar.options;  // Fully resolved semantic options
+avatar.choices;  // Legacy choices (numeric for Blobz)
+avatar.features; // Human-readable feature metadata
+avatar.combos;   // Nominal catalogue combinations
+```
+
+## Options and palettes
+
+The same semantic options work in React and the hosted API. The selected variant determines the accepted fields. See the [variant reference](/docs/variants) for all supported values.
+
+```ts
+import { createAvatar, type ConcentrixOptions } from "@blobz/avatar-core";
+
+const options: ConcentrixOptions = { palette: "Berry", pattern: "burst", rays: 9 };
+const { svg } = createAvatar({ name: "Janaki", variant: "concentrix", options });
+```
+
+Use `AVATAR_VARIANTS` for a style picker and `AVATAR_CHOICES`, `CONCENTRIX_TRAITS`, `YARNZ_TRAITS` and `ORBES_TRAITS` for trait inputs. The `BLOBZ_PALETTES`, `CONCENTRIX_PALETTES`, `YARNZ_PALETTES` and `ORBES_PALETTES` exports contain native color catalogues.
+
+### Reuse the resolved options
+
+Every `createAvatar()` result includes `variant` and `options`. The options contain the complete resolved traits, including those selected from the seed. Use them to initialize an editor or save a configuration without converting numeric indexes.
+
+```ts
+const avatar = createAvatar({ name: "Janaki", variant: "blobz" });
+
+const updated = createAvatar({
+  name: "Janaki",
+  variant: avatar.variant,
+  options: { ...avatar.options, mouth: "uwu" },
+});
+```
+
+Retain the same name, frame and explicit top-level palette (if one was used) to recreate the original SVG with unchanged options. The legacy numeric `choices` return field remains available for Blobz; other styles retain their semantic `choices` field. New integrations should read `options`.
+
+## Validate persisted or external options
+
+```ts
+import { assertAvatarOptions, createAvatar } from "@blobz/avatar-core";
+
+const options: unknown = JSON.parse('{"pattern":"burst","rays":9}');
+assertAvatarOptions("concentrix", options);
+
+const { svg } = createAvatar({ name: "Janaki", variant: "concentrix", options });
+```
+
+The validator rejects unknown or invalid values and narrows the type for the chosen variant.
+
+To display the SVG as an image, encode it using `data:image/svg+xml;charset=utf-8,` followed by `encodeURIComponent(svg)`. No network request or React runtime is required.
+
+## Legacy APIs
+
+`makeAvatar()`, numeric input `choices` and `createCustomAvatar()` continue to work for the original Blobz style. They are retained for backward compatibility and are planned for deprecation in a future release. Prefer `createAvatar({ name, variant, options })` for new code. See [migration instructions](/docs/migrate/blobz).

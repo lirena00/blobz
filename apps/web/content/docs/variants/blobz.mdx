@@ -1,0 +1,52 @@
+---
+lastUpdated: "2026-12-27"
+title: Blobz
+description: Expressive characters with dozens of shapes and facial features.
+---
+
+import { Avatar } from "@blobz/react";
+
+Blobz is the original expressive character style. Use it for friendly profile fallbacks, account menus, and community spaces. Pin a shape or mood while the remaining traits stay unique to each name.
+
+<div className="not-prose my-6 flex flex-wrap items-center gap-3">
+  <Avatar name="Janaki" variant="blobz" size={84} />
+  <Avatar name="Vikram" variant="blobz" size={84} />
+  <Avatar name="Kalpana" variant="blobz" size={84} />
+  <Avatar name="Ada" variant="blobz" size={84} />
+  <Avatar name="Pingala" variant="blobz" size={84} />
+</div>
+
+## Customize the artwork
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name="Janaki" variant="blobz" options={{ shape: "star", eyes: "sleepy", mouth: "uwu" }} />
+```
+
+<VariantGallery variant="blobz" />
+
+## Color palettes
+
+Blobz chooses a built-in pair from the name when `variant="blobz"` is explicit. Pass a top-level `palette` pair to choose your own colors. The `BLOBZ_PALETTES` export contains the built-in pairs; `YARNZ_PALETTES` exposes the equivalent named colors. Blobz does not accept `options.palette`.
+
+<VariantGallery variant="blobz" mode="palettes" />
+
+## Options reference
+
+All options are optional; unset traits are generated from the name. These same fields work in [React](/docs/react/avatar), [Avatar Core](/docs/core), and the [hosted API](/docs/api/variant-options). Values are case-sensitive.
+
+| Option | Accepted values |
+| --- | --- |
+| `brows` | `none`, `raised`, `angry`, `worried`, `flat`, `quizzical`, `high`, `unibrow` |
+| `eyes` | `big`, `dots`, `sleepy`, `happy`, `wink`, `squint`, `distorted`, `grumpy`, `uneven`, `side-eye`, `crossed`, `shocked`, `peep wink` |
+| `eyeSpacing` | `close`, `medium`, `wide` |
+| `look` | `centre`, `left`, `right`, `up`, `down` |
+| `mouth` | `smile`, `open`, `smirk`, `tongue out`, `grin`, `buck teeth`, `wide smile`, `uwu`, `angry` |
+| `shape` | `eared`, `lopsided`, `pillow`, `star`, `ghost`, `pebble`, `squircle`, `pentagon`, `flower`, `clover`, `sun`, `fuzz`, `sparkle`, `pill`, `quarter`, `round`, `leaf`, `soft triangle`, `cloud`, `drop`, `bean` |
+| `bodyTilt` | Even integer from -14 to 14 (degrees) |
+| `faceAngle` | Integer from -12 to 12 |
+| `facePosition` | Object with optional `x` (-2 to 2) and `y` (-1 to 1), both integers |
+| `mirrored` | `true` or `false` |
+
+[Try Blobz in the playground](/create) · [Browse all variants](/docs/variants)

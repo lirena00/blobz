@@ -1,32 +1,47 @@
 ---
-title: Blobz documentation
-description: Use ready-to-ship components, React primitives, or a hosted image URL to add deterministic Blobz avatars.
+lastUpdated: "2026-12-27"
+title: Introduction
+description: Blobz is an open-source identity toolkit for expressive, deterministic SVG avatars, components, and interfaces.
 ---
 
 import { Avatar } from "@blobz/react";
 
+Blobz started with a simple idea: **every digital identity deserves a face worth keeping.** A missing profile photo should not mean another generic silhouette or pair of initials. Blobz turns a name, username, or stable ID into an expressive, recognizable SVG avatar that can follow a person across an app.
+
 <div className="not-prose my-8 flex flex-wrap items-center gap-4">
-  <Avatar name="Janaki" size={88} />
-  <Avatar frame="circle" name="Vikram" palette={["#eef9ff", "#38bdf8"]} size={88} />
-  <Avatar frame="square" name="Kalpana" palette={["#f0fdf4", "#4ade80"]} size={88} />
+  <Avatar name="Janaki" variant="blobz" size={88} />
+  <Avatar name="Vikram" variant="concentrix" size={88} />
+  <Avatar name="Kalpana" variant="yarnz" size={88} />
+  <Avatar name="Pingala" variant="orbes" size={88} />
 </div>
 
-Choose the layer that matches how much UI you want Blobz to provide:
+Our goal is to make Blobz the default toolkit for digital identities: not merely generating avatars, but making it easy to use them everywhere, from profile photos and team lists to chats, account menus, and social cards. The artwork is deterministic, scalable, customizable, and generated locally without storing an image or calling a service.
+
+## Choose your integration
 
 | Use case | Start here | What you get |
 | --- | --- | --- |
-| Ready-to-ship avatar interfaces | [Components](/docs/components) | shadcn-compatible components copied into your application |
-| Avatar rendering inside a React application | [React Package](/docs/react) | Local components with generated and custom-face control |
-| A copy-paste image URL | [Hosted API](/docs/api) | A stable hosted endpoint with origin and quota controls |
+| Ready-to-ship avatar interfaces | [Components](/docs/components) | Free shadcn-compatible components copied into your app |
+| React applications | [React package](/docs/react) | Free local avatar generation with semantic options |
+| Any framework or runtime | [Avatar Core](/docs/core) | Free TypeScript SVG engine |
+| Browser image URLs | [Hosted API](/docs/api) | Optional paid endpoint with approved origins and quota controls |
 
-## Start here
+The local packages and registry components are MIT-licensed and require no account, key, or subscription.
 
-- [Browse the component library](/docs/components) for complete UI patterns installed with the shadcn CLI.
-- [Install the React package](/docs/react) when you want to build your own interface.
-- [Use the hosted API](/docs/api) when you want an `<img>` URL instead.
+## Four styles, one API
 
-## Compare and migrate
+[Explore the variants](/docs/variants): Blobz, Concentrix, Yarnz, and Orbes. Every style uses a stable name and supports semantic customization through `options`. Each variant also has native name-seeded color palettes.
 
-[Compare avatar libraries](/docs/compare) to see the same names in each style, or follow a migration guide for [shadcn/ui](/docs/migrate/shadcn), [DiceBear](/docs/migrate/dicebear) or [Boring Avatars](/docs/migrate/boring-avatars).
+```tsx
+import { Avatar } from "@blobz/react";
 
-Every path uses the same deterministic renderer. The same normalized seed, palette, frame, and choices produce the same SVG.
+<Avatar name="Janaki" variant="concentrix" options={{ pattern: "sparkle" }} />
+```
+
+Start with the [getting started guide](/docs/guide) or create a face in the [playground](/create).
+
+## Upgrading or switching?
+
+The new `variant` + `options` API is the recommended way to build with Blobz. Legacy numeric choices and custom/positional generation APIs still work for backward compatibility but are planned for deprecation in a future release. Follow the [migration guide for existing Blobz users](/docs/migrate/blobz), or [compare and migrate from other libraries](/docs/migrate).
+
+See the [changelog](/docs/changelog) for release updates and compatibility notes.

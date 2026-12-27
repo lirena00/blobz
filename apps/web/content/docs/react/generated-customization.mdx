@@ -1,68 +1,79 @@
 ---
-title: Generated customization
-description: Customize frames, palettes, and individual generated choices while preserving deterministic output.
+lastUpdated: "2026-12-27"
+title: Customize generated avatars
+description: Select frames, palettes, and semantic options while preserving deterministic output.
 ---
 
 import { Avatar } from "@blobz/react";
 
+## Choose a variant
+
+```tsx
+<Avatar name="Janaki" variant="blobz" />
+<Avatar name="Janaki" variant="concentrix" />
+<Avatar name="Janaki" variant="yarnz" />
+<Avatar name="Janaki" variant="orbes" />
+```
+
+<div className="not-prose my-6 flex flex-wrap gap-4">
+  <Avatar name="Janaki" variant="blobz" size={88} />
+  <Avatar name="Janaki" variant="concentrix" size={88} />
+  <Avatar name="Janaki" variant="yarnz" size={88} />
+  <Avatar name="Janaki" variant="orbes" size={88} />
+</div>
+
 ## Frames
 
 ```tsx
-<Avatar name="Janaki" frame="rounded" />
-<Avatar name="Janaki" frame="circle" />
-<Avatar name="Janaki" frame="square" />
+<Avatar name="Janaki" variant="blobz" frame="rounded" />
+<Avatar name="Janaki" variant="blobz" frame="circle" />
+<Avatar name="Janaki" variant="blobz" frame="square" />
 ```
 
 <div className="not-prose my-6 flex gap-4">
-  <Avatar name="Janaki" frame="rounded" size={88} />
-  <Avatar name="Janaki" frame="circle" size={88} />
-  <Avatar name="Janaki" frame="square" size={88} />
+  <Avatar name="Janaki" variant="blobz" frame="rounded" size={88} />
+  <Avatar name="Janaki" variant="blobz" frame="circle" size={88} />
+  <Avatar name="Janaki" variant="blobz" frame="square" size={88} />
 </div>
+
+Orbes always renders a circular sphere with a transparent exterior; `frame` has no effect there.
 
 ## Palettes
 
-The first colour is the background and the second is the blob body:
+Explicit variants choose a native palette from the name. Supply an optional two-color palette to override it: background first, body second. Colors use six-digit hex; the background may also be `transparent` or `none` for explicit variants.
 
 ```tsx
-<Avatar name="Janaki" palette={["#eef9ff", "#38bdf8"]} />
+<Avatar name="Janaki" variant="blobz" palette={["#eef9ff", "#38bdf8"]} />
+<Avatar name="Janaki" variant="concentrix" options={{ palette: "Orchid" }} />
 ```
 
-Any six-digit hex colours are accepted by the renderer. Keep sufficient contrast between the body, the generated ink colour, and the surrounding interface.
+Concentrix, Yarnz and Orbes support named presets through `options.palette`. A top-level palette pair takes precedence over a named preset. Orbes uses the first color to tint its dark internal shadow rather than an exterior backdrop.
 
-## Pin only selected features
-
-`choices` uses zero-based indexes. Every omitted or invalid field falls back to the seed-generated choice, so you can pin one feature without taking ownership of the entire face.
+## Pin selected traits with options
 
 ```tsx
 <Avatar
   name="Janaki"
-  choices={{
-    shapeI: 16,
-    eyeI: 6,
-    mouthI: 10,
-    browI: 5,
-  }}
+  variant="blobz"
+  options={{ shape: "leaf", eyes: "sleepy", mouth: "uwu" }}
 />
 ```
 
-<Avatar
-  name="Janaki"
-  choices={{ shapeI: 16, eyeI: 6, mouthI: 10, browI: 5 }}
-  size={112}
-/>
+<Avatar name="Janaki" variant="blobz" options={{ shape: "leaf", eyes: "sleepy", mouth: "uwu" }} size={112} />
 
-| Field | Valid indexes | Meaning |
-| --- | ---: | --- |
-| `shapeI` | 0–20 | 21 blob shapes |
-| `eyeI` | 0–13 | 14 eye styles |
-| `lookI` | 0–4 | centre, left, right, up, down |
-| `mouthI` | 0–12 | 13 mouth styles |
-| `browI` | 0–7 | 8 brow styles |
-| `gapI` | 0–2 | close, medium, wide eye spacing |
-| `tiltI` | 0–14 | body tilt from −14° to 14° in 2° steps |
-| `faceTiltI` | 0–24 | face angle from −12° to 12° |
-| `dxI` | 0–4 | horizontal face position from −2 to 2 |
-| `dyI` | 0–2 | vertical face position from −1 to 1 |
-| `flip` | 0–1 | normal or mirrored |
+Unspecified traits stay name-generated. Each variant accepts its own semantic options; invalid values throw an error. See the complete [variant catalogues](/docs/variants).
 
-Indexed overrides are compact and useful for procedural systems. For stored user choices or human-edited configuration, prefer the semantic [`CustomAvatar`](/docs/react/custom-avatar) definition.
+| Variant | Example |
+| --- | --- |
+| [Blobz](/docs/variants/blobz) | `{ eyes: "sleepy", mouth: "uwu" }` |
+| [Concentrix](/docs/variants/concentrix) | `{ pattern: "sparkle", bands: 5 }` |
+| [Yarnz](/docs/variants/yarnz) | `{ winding: "crossed", curl: "loop" }` |
+| [Orbes](/docs/variants/orbes) | `{ lighting: "aurora", glow: 100 }` |
+
+## Save customization
+
+Persist the stable name, variant, frame, any explicit palette, and options. For untrusted user input, use `assertAvatarOptions` from `@blobz/avatar-core` before rendering.
+
+## Legacy choices
+
+The numeric `choices` prop is still supported for Blobz, but will be deprecated in a future release. Semantic options take priority over overlapping numeric fields. New code should not use numeric choices or the separate legacy CustomAvatar component. See [migration](/docs/migrate/blobz) for how to preserve existing avatars while upgrading.

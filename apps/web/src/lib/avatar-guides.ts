@@ -14,7 +14,7 @@ export const AVATAR_GUIDES = {
 	shadcn: {
 		compare: "Keep a photo-first interface with text fallbacks you control.",
 		label: "shadcn/ui",
-		migrate: "Replace initials with a generated face and keep the photo.",
+		migrate: "Replace initials with a generated avatar and keep the photo.",
 		style: "Initials",
 	},
 } as const;
@@ -37,8 +37,8 @@ export function getAvatarGuides(mode: GuideMode) {
 	return [
 		{
 			description:
-				"Generate expressive faces in your brand colors. Fine-tune individual features.",
-			href: "/docs/react/generated-customization",
+				"Choose from four deterministic styles and customize individual traits.",
+			href: "/docs/variants",
 			id: "blobz",
 			label: "Blobz",
 		} as const,

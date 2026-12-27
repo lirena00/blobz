@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Migrate from Boring Avatars
 description: Keep your React avatar’s name, size and crop while moving to a two-color Blobz face.
 ---
@@ -31,6 +32,7 @@ import { Avatar } from "@blobz/react";
 
 <Avatar
   name={user.id}
+  variant="blobz"
   size={40}
   frame="circle"
   palette={["#eef9ff", "#38bdf8"]}
@@ -46,7 +48,7 @@ import { Avatar } from "@blobz/react";
 | `size` | Keep a numeric size or CSS length. Pass `40` to preserve the old default. |
 | `square` | Use `frame="square"` when true and `frame="circle"` otherwise. |
 | `colors` | Select two hex colors for `palette`, background first. |
-| `variant` | Omit it. Use [feature overrides](/docs/react/generated-customization) to tune the face. |
+| `variant` | Choose a [Blobz art variant](/docs/variants) and customize it with semantic `options`. |
 | `title` | Use `alt={user.name}` for a standalone image or `alt=""` beside the name. |
 
 ## Preserve the surrounding UI

@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Migrate from DiceBear
 description: Replace a DiceBear image URL or local SVG generator with a Blobz avatar while keeping a stable seed.
 ---
@@ -27,7 +28,7 @@ Install the Blobz React package and replace the image with a local component. Th
 ```tsx
 import { Avatar } from "@blobz/react";
 
-<Avatar name={user.id} frame="circle" size={48} alt={user.name} />
+<Avatar name={user.id} variant="blobz" frame="circle" size={48} alt={user.name} />
 ```
 
 | DiceBear input | Blobz equivalent |
@@ -35,7 +36,7 @@ import { Avatar } from "@blobz/react";
 | `seed` | Use the underlying value as `name`, before URL encoding. |
 | `size` | Keep the displayed width and height with `size`. |
 | `backgroundColor` | Choose a six-digit hex background and a body color, both with `#`. |
-| Style and options | Choose a [frame, palette and optional features](/docs/react/generated-customization) for the new face. Style IDs and option names are specific to DiceBear. |
+| Style and options | Choose a [variant, palette and semantic options](/docs/variants) for the new face. Style IDs and option names are specific to DiceBear. |
 
 If the image was a fallback for a photo, put the component in your existing fallback slot or use [Blobz for shadcn](/docs/migrate/shadcn).
 
@@ -48,6 +49,7 @@ import { createAvatar } from "@blobz/avatar-core";
 
 const { svg } = createAvatar({
   name: user.id,
+  variant: "concentrix",
   frame: "circle",
   palette: ["#eef9ff", "#38bdf8"],
 });
@@ -62,6 +64,7 @@ Choose the [hosted API](/docs/api/quickstart) for browser embeds. It requires a 
 ```tsx
 const url = new URL("https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID");
 url.searchParams.set("name", user.id);
+url.searchParams.set("variant", "concentrix");
 url.searchParams.set("frame", "circle");
 url.searchParams.set("size", "48");
 

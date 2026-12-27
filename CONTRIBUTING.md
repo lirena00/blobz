@@ -51,6 +51,12 @@ For registry changes, update the source and the relevant item definition include
 
 If you change Better Auth plugins or schema options, run `bun run auth:generate` from the root, review the resulting schema, and include the matching migration. For hosted API changes, update [the API guide](./docs/hosted-api.md) when URL behavior, origin checks, limits, or billing behavior changes.
 
+## Documentation dates
+
+Every documentation MDX page has a quoted `lastUpdated: "YYYY-MM-DD"` frontmatter field. Update it when the page’s content changes; do not bump it for an unrelated build or deployment. The visible date, article metadata, and sitemap use this same value. Generated API reference pages retain their date when unchanged and receive a new date when regenerated content changes.
+
+Keep the root `CHANGELOG.md` and `/docs/changelog` in sync when preparing a release.
+
 ## Package releases
 
 Only `@blobz/avatar-core` and `@blobz/react` are published to npm. Other workspace packages are private npm packages; selected UI source files are distributed through the shadcn registry. A package release should bump the affected package version, build it, inspect `npm pack --dry-run`, and publish `avatar-core` before `react` when both change. Each public tarball must contain its README, built `dist/`, and MIT license.

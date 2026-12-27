@@ -1,0 +1,61 @@
+---
+lastUpdated: "2026-12-27"
+title: Yarnz
+description: Soft yarn characters with winding strands, curls, and expressions.
+---
+
+import { Avatar } from "@blobz/react";
+
+Yarnz turns a stable name into a soft, threaded character. Use it in warm, playful communities, chat apps, and creative tools. Customize the winding, curl, and expression independently.
+
+<div className="not-prose my-6 flex flex-wrap items-center gap-3">
+  <Avatar name="Janaki" variant="yarnz" size={84} />
+  <Avatar name="Vikram" variant="yarnz" size={84} />
+  <Avatar name="Kalpana" variant="yarnz" size={84} />
+  <Avatar name="Ada" variant="yarnz" size={84} />
+  <Avatar name="Pingala" variant="yarnz" size={84} />
+</div>
+
+## Customize the artwork
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name="Janaki" variant="yarnz" options={{ winding: "crossed", curl: "loop", palette: "Mint" }} />
+```
+
+<VariantGallery variant="yarnz" />
+
+## Color palettes
+
+Leave `palette` and `options.palette` off for name-seeded colors. Pass `options.palette` to choose a preset, a top-level `palette` to supply your own background and body, or `options.thread` to pin a thread color. The top-level pair overrides the named preset.
+
+<VariantGallery variant="yarnz" mode="palettes" />
+
+## Options reference
+
+All options are optional; unset traits are generated from the name. These same fields work in [React](/docs/react/avatar), [Avatar Core](/docs/core), and the [hosted API](/docs/api/variant-options). Values are case-sensitive.
+
+| Option | Accepted values |
+| --- | --- |
+| `crossing` | `joined`, `side over`, `lower over` |
+| `curl` | `none`, `flick`, `sprout`, `loop`, `double loop`, `coil`, `tuft` |
+| `expression` | `smile`, `wide smile`, `oh`, `smirk`, `tongue out`, `open`, `uwu`, `sleepy`, `wink`, `happy` |
+| `faceSize` | `90`, `100`, `110` |
+| `faceTilt` | Integer from -12 to 12 |
+| `lobes` | `16`, `18`, `20`, `22`, `24` |
+| `lowerCount` | `2`, `3`, `4` |
+| `palette` | `Sky`, `Mango`, `Fern`, `Plum`, `Coral`, `Lake`, `Lemon`, `Indigo`, `Peach`, `Mint`, `Berry`, `Violet`, `Grape`, `Bubblegum`, `Citrus`, `Cocoa` |
+| `phase` | `0`, `20`, `40`, `60`, `80` |
+| `side` | `left`, `right` |
+| `sideCount` | `2`, `3`, `4` |
+| `strandShade` | `6`, `8`, `10`, `12` |
+| `strandWidth` | `2.4`, `3`, `3.6` |
+| `theme` | `classic`, `pastel` |
+| `tilt` | Integer from -12 to 12 |
+| `winding` | `arc`, `cradle`, `crossed`, `diagonal`, `looped`, `ribbon`, `swept`, `tucked` |
+| `background` | Six-digit hex color including `#`, `transparent`, or `none` |
+| `body` | Six-digit hex color including `#` |
+| `thread` | Six-digit hex color including `#` |
+
+[Try Yarnz in the playground](/create) · [Browse all variants](/docs/variants)

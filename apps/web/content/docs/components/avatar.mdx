@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Avatar
 description: Familiar shadcn avatar primitives, with a generated face whenever an image is unavailable.
 ---
@@ -32,13 +33,25 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 <Avatar>
   <AvatarImage alt="Lirena" src="https://www.lirena.in/favicon.jpg" />
-  <AvatarFallback name="Lirena" />
+  <AvatarFallback name="Lirena" variant="blobz" />
 </Avatar>
 ```
 
 `AvatarImage` displays the supplied image. `AvatarFallback` renders a Blobz face while the image loads, when it fails, or when no image is supplied. The same `name` always generates the same face. Existing text fallbacks, such as `<AvatarFallback>LR</AvatarFallback>`, work too.
 
 Use `alt=""` on both the image and fallback when a visible name beside the avatar already identifies the person.
+
+## Artwork and semantic options
+
+Select a style on the fallback. The root `Avatar` variant controls the UI surface, not the generated artwork.
+
+```tsx
+<Avatar variant="outline" frame="circle">
+  <AvatarFallback name="Janaki" variant="concentrix" options={{ pattern: "sparkle", palette: "Orchid" }} />
+</Avatar>
+```
+
+The same [variant options](/docs/variants) are available in registry blocks through the `avatar` source object. Omit an explicit palette for native name-generated colors. Legacy numeric `choices` remain supported for Blobz but are planned for deprecation.
 
 ## Images and fallbacks
 
@@ -123,7 +136,9 @@ Accepts Base UI Avatar Fallback props, including `delay`, `ref`, `render`, and `
   name: { description: "String or number used to generate a face. Omit when providing text or custom children.", type: "string | number" },
   alt: { description: "Generated image description. Pass an empty string when decorative.", type: "string" },
   palette: { description: "Background and body colors.", type: "readonly [string, string]" },
-  choices: { description: "Optional feature selections from @blobz/react.", type: "AvatarChoiceOverrides" },
+  variant: { description: "Generated art style, independent of the root surface.", type: '"blobz" | "concentrix" | "yarnz" | "orbes"' },
+  options: { description: "Optional semantic overrides for the selected variant.", type: "AvatarVariantOptions[Variant]" },
+  choices: { description: "Legacy Blobz numeric overrides; planned for deprecation. Prefer options.", type: "AvatarChoiceOverrides" },
 }} />
 
 ### AvatarBadge and AvatarCount
