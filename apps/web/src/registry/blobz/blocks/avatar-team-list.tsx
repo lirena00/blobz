@@ -3,9 +3,9 @@ import type { ComponentProps, ReactNode } from "react";
 import {
 	Avatar,
 	AvatarBadge,
-	AvatarFallback,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 	type AvatarStatus,
 } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -51,12 +51,7 @@ export function AvatarTeamList({
 					<AvatarProfile density="spacious">
 						<Avatar frame={member.avatar.frame}>
 							<AvatarImage alt="" src={member.avatar.src} />
-							<AvatarFallback
-								alt=""
-								choices={member.avatar.choices}
-								name={member.avatar.name}
-								palette={member.avatar.palette}
-							/>
+							<AvatarSourceFallback alt="" source={member.avatar} />
 							{member.status ? <AvatarBadge status={member.status} /> : null}
 						</Avatar>
 						<AvatarProfileContent>

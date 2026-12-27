@@ -1,5 +1,5 @@
-import { Avatar } from "@blobz/react";
 import { ArrowUpRight } from "lucide-react";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 
 import { SPONSOR_URL } from "@/lib/site";
 
@@ -23,12 +23,7 @@ export function SponsorCard({ compact = false }: SponsorCardProps) {
 			</span>
 			<span className={styles.invite}>
 				<span className={styles.avatar}>
-					<Avatar
-						alt=""
-						name="future-blobz-sponsor"
-						palette={["#eaf8ff", "#38bdf8"]}
-						size={38}
-					/>
+					<Avatar alt="" name="future-blobz-sponsor" size={38} />
 				</span>
 				<span>You can be here, with a Blobz beside your name.</span>
 			</span>

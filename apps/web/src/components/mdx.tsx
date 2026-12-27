@@ -12,6 +12,7 @@ import {
 import { ComponentGallery } from "@/components/docs/component-gallery";
 import { ComponentInstallation } from "@/components/docs/component-installation";
 import { ComponentPreview } from "@/components/docs/component-preview";
+import { VariantGallery } from "@/components/docs/variant-gallery";
 
 export const getMDXComponents = (
 	components?: MDXComponents
@@ -32,6 +33,7 @@ export const getMDXComponents = (
 	Tab,
 	Tabs,
 	TypeTable,
+	VariantGallery,
 	...components,
 });
 

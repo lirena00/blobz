@@ -4,9 +4,9 @@ import { cn } from "cn";
 import { useMemo } from "react";
 import {
 	Avatar,
-	AvatarFallback,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 } from "@/components/ui/avatar";
 import {
 	Select,
@@ -51,12 +51,7 @@ function AvatarSelectIdentity({
 		<AvatarProfile className="p-0" density="compact">
 			<Avatar frame={option.avatar.frame}>
 				<AvatarImage alt="" src={option.avatar.src} />
-				<AvatarFallback
-					alt=""
-					choices={option.avatar.choices}
-					name={option.avatar.name}
-					palette={option.avatar.palette}
-				/>
+				<AvatarSourceFallback alt="" source={option.avatar} />
 			</Avatar>
 			<AvatarProfileContent>
 				<AvatarProfileName>{option.name}</AvatarProfileName>

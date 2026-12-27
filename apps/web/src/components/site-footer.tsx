@@ -1,5 +1,5 @@
-import { Avatar } from "@blobz/react";
 import Link from "next/link";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 
 import { LEGAL_LINKS } from "@/lib/legal-pages";
 

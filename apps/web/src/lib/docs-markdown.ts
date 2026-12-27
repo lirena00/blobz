@@ -7,6 +7,7 @@ import { SITE_URL } from "./site";
 
 const GUIDE_LIST = /<AvatarGuideList mode="(compare|migrate)" \/>/g;
 const COMPARISON = /<AvatarComparison source="[a-z-]+" \/>/g;
+const VARIANT_GALLERY = /^<VariantGallery [^>]+\/>\s*$/gm;
 
 function guideListMarkdown(_: string, mode: GuideMode) {
 	return getAvatarGuides(mode)
@@ -51,6 +52,7 @@ export async function docsMarkdown(markdown: string): Promise<string> {
 	let content = markdown
 		.replace(GUIDE_LIST, guideListMarkdown)
 		.replace(COMPARISON, "")
+		.replace(VARIANT_GALLERY, "")
 		.replace("<ComponentGallery />", galleryMarkdown)
 		.replace(DEMO_IMPORT, "")
 		.replace(INSTALLATION, installationMarkdown)

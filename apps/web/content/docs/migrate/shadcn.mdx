@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Migrate from shadcn/ui
 description: One install command and one JSX change turn initials into a face.
 ---
@@ -15,7 +16,7 @@ description: One install command and one JSX change turn initials into a face.
 
 ```diff
 - <AvatarFallback>{user.initials}</AvatarFallback>
-+ <AvatarFallback name={user.id} alt={user.name} />
++ <AvatarFallback name={user.id} variant="blobz" alt={user.name} />
 ```
 
 The result uses the same imports as the [shadcn example](https://ui.shadcn.com/docs/components/base/avatar). Blobz defaults to rounded corners. Set `frame="circle"` to keep the familiar round crop.
@@ -25,7 +26,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 <Avatar frame="circle">
   <AvatarImage src={user.photoUrl} alt={user.name} />
-  <AvatarFallback name={user.id} alt={user.name} />
+  <AvatarFallback name={user.id} variant="blobz" alt={user.name} />
 </Avatar>
 ```
 
@@ -46,10 +47,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 <Avatar>
   <AvatarImage src={user.photoUrl} alt={user.name} />
   <AvatarFallback>
-    <BlobAvatar name={user.id} size="100%" frame="circle" alt={user.name} />
+    <BlobAvatar name={user.id} variant="blobz" size="100%" frame="circle" alt={user.name} />
   </AvatarFallback>
 </Avatar>
 ```
+
+## Customize the artwork
+
+Pass `variant` and `options` to `AvatarFallback` to customize the generated artwork. The root `Avatar` variant still controls its surface (`default`, `outline`, `elevated`). See [art styles](/docs/variants).
 
 ## Check the result
 

@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Styling and accessibility
 description: Style Blobz images while preserving image semantics and server rendering.
 ---
@@ -22,7 +23,7 @@ The image source is an encoded in-memory SVG data URI. Image optimizers do not i
 
 - Use a useful `alt` when the avatar conveys identity and no adjacent text already supplies it.
 - Use `alt=""` when the same person or account name appears beside the image.
-- Omitting `alt` uses `Blob avatar for {normalized seed}` for generated avatars and `Custom blob avatar` for custom avatars.
+- Omitting `alt` uses the style name and normalized seed for generated avatars (for example, `Blob avatar for janaki`) and `Custom blob avatar` for legacy custom avatars.
 - Avoid putting private email addresses in an automatically generated alt description. Pass a deliberate label or use an opaque seed.
 
 ```tsx

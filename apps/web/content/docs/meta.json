@@ -1,4 +1,14 @@
 {
   "title": "Blobz",
-  "pages": ["components", "react", "api", "compare", "migrate"]
+  "pages": [
+    "guide",
+    "variants",
+    "components",
+    "react",
+    "core",
+    "api",
+    "compare",
+    "migrate",
+    "changelog"
+  ]
 }

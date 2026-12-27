@@ -9,7 +9,7 @@
       "description": "Shadcn avatar primitives with deterministic Blobz fallbacks, images, status, and groups.",
       "dependencies": [
         "@base-ui/react",
-        "@blobz/react@^0.1.0",
+        "@blobz/react@^2.0.0",
         "class-variance-authority",
         "cn"
       ],

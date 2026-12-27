@@ -2,11 +2,11 @@ import { cn } from "cn";
 import type { ComponentProps } from "react";
 import {
 	Avatar,
-	AvatarFallback,
 	AvatarGroup,
 	AvatarGroupCount,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 } from "@/components/ui/avatar";
 export interface GroupChatPerson {
 	readonly avatar: AvatarSource;
@@ -62,12 +62,7 @@ export function GroupChat({
 						{visibleParticipants.map((person) => (
 							<Avatar frame="circle" key={person.id} size="sm">
 								<AvatarImage alt="" src={person.avatar.src} />
-								<AvatarFallback
-									alt=""
-									choices={person.avatar.choices}
-									name={person.avatar.name}
-									palette={person.avatar.palette}
-								/>
+								<AvatarSourceFallback alt="" source={person.avatar} />
 							</Avatar>
 						))}
 						{remainingCount > 0 && (
@@ -85,12 +80,7 @@ export function GroupChat({
 					<li className="flex items-start gap-3" key={message.id}>
 						<Avatar frame="circle" size="sm">
 							<AvatarImage alt="" src={message.author.avatar.src} />
-							<AvatarFallback
-								alt=""
-								choices={message.author.avatar.choices}
-								name={message.author.avatar.name}
-								palette={message.author.avatar.palette}
-							/>
+							<AvatarSourceFallback alt="" source={message.author.avatar} />
 						</Avatar>
 						<div className="min-w-0 flex-1">
 							<div className="flex items-baseline gap-2">
@@ -111,12 +101,7 @@ export function GroupChat({
 					<li className="flex items-center gap-3 text-muted-foreground text-xs">
 						<Avatar frame="circle" size="sm">
 							<AvatarImage alt="" src={typing.avatar.src} />
-							<AvatarFallback
-								alt=""
-								choices={typing.avatar.choices}
-								name={typing.avatar.name}
-								palette={typing.avatar.palette}
-							/>
+							<AvatarSourceFallback alt="" source={typing.avatar} />
 						</Avatar>
 						<span role="status">
 							{typing.name} is typing<span aria-hidden="true">…</span>

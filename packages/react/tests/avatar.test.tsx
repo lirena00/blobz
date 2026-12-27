@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
+	AVATAR_VARIANTS,
+	createAvatar,
 	createCustomAvatar,
 	DEFAULT_CUSTOM_AVATAR_CHOICES,
 	makeAvatar,
@@ -32,7 +34,7 @@ describe("Avatar", () => {
 	test("passes manual face choices to avatar-core", () => {
 		const markup = renderToStaticMarkup(
 			<Avatar
-				choices={{ eyeI: 13, mouthI: 10, shapeI: 11 }}
+				choices={{ eyeI: 12, mouthI: 6, shapeI: 11 }}
 				frame="circle"
 				name="custom-face"
 				palette={["#ffffff", "#12b76a"]}
@@ -42,7 +44,7 @@ describe("Avatar", () => {
 			"custom-face",
 			["#ffffff", "#12b76a"],
 			"circle",
-			{ eyeI: 13, mouthI: 10, shapeI: 11 }
+			{ eyeI: 12, mouthI: 6, shapeI: 11 }
 		);
 
 		expect(markup).toContain(
@@ -91,5 +93,62 @@ describe("Avatar", () => {
 		expect(markup).toContain(
 			createAvatarDataUri(custom.svg).replaceAll("&", "&amp;")
 		);
+	});
+
+	test("switches variants through the same public Avatar component", () => {
+		for (const variant of AVATAR_VARIANTS) {
+			const expected = createAvatar({ name: "Nova", variant });
+			const markup = renderToStaticMarkup(
+				<Avatar name="Nova" variant={variant} />
+			);
+			expect(markup).toContain(
+				createAvatarDataUri(expected.svg).replaceAll("&", "&amp;")
+			);
+			expect(markup).not.toContain('variant="');
+			expect(markup).not.toContain('name="Nova"');
+		}
+	});
+
+	test("supports semantic options and preserves standard image styling", () => {
+		const palette = ["#fff0f6", "#f52b96"] as const;
+		const options = { expression: "uwu", pattern: "sparkle" } as const;
+		const expected = createAvatar({
+			name: "Nova",
+			options,
+			palette,
+			variant: "concentrix",
+		});
+		const markup = renderToStaticMarkup(
+			<Avatar
+				alt="Nova"
+				className="profile-avatar"
+				name="Nova"
+				options={options}
+				palette={palette}
+				size={48}
+				style={{ borderRadius: "50%" }}
+				variant="concentrix"
+			/>
+		);
+		expect(markup).toContain(
+			createAvatarDataUri(expected.svg).replaceAll("&", "&amp;")
+		);
+		expect(markup).toContain('alt="Nova"');
+		expect(markup).toContain('class="profile-avatar"');
+		expect(markup).toContain("border-radius:50%");
+		expect(markup).not.toContain('options="');
+	});
+
+	test("legacy calls retain the original default colors", () => {
+		const legacy = renderToStaticMarkup(<Avatar name="Nova" />);
+		const explicit = renderToStaticMarkup(
+			<Avatar name="Nova" variant="blobz" />
+		);
+		expect(legacy).toContain(
+			createAvatarDataUri(
+				makeAvatar("Nova", ["#f2f1f4", "#7c6cf2"]).svg
+			).replaceAll("&", "&amp;")
+		);
+		expect(explicit).not.toBe(legacy);
 	});
 });

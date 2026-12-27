@@ -24,8 +24,9 @@ export function avatarUrl(endpoint: string, id: string | number) {
   const url = new URL(endpoint);
   url.search = "";
   url.searchParams.set("name", name);
+  url.searchParams.set("variant", "concentrix");
+  url.searchParams.set("options", JSON.stringify({ pattern: "sparkle" }));
   url.searchParams.set("frame", "circle");
-  url.searchParams.set("palette", "#eef9ff,#38bdf8");
   url.searchParams.set("size", "48");
   if (url.href.length > 4096) throw new RangeError("Avatar URL too long");
   return url.href;
@@ -33,7 +34,8 @@ export function avatarUrl(endpoint: string, id: string | number) {
 ```
 
 - `name` is required, 1–256 characters after trimming. `frame` accepts `rounded` (default), `circle` or `square`.
-- `palette` accepts two comma-separated six-digit hex colors, background then body. Default `#f2f1f4,#7c6cf2`. Let `URLSearchParams` encode the hash signs once.
+- `palette` accepts two comma-separated six-digit hex colors, background then body. With no variant, the legacy default is `#f2f1f4,#7c6cf2`; explicit variants use native seeded colors. Let `URLSearchParams` encode the hash signs once.
+- `variant` accepts `blobz`, `concentrix`, `yarnz`, or `orbes`. Use `options` as URL-encoded JSON for semantic overrides. See [variant options](https://blobz.lirena.in/docs/api/variant-options.md). Orbes ignores `frame`.
 - `size` is an integer from 16 to 1024, default 80. Omit unused parameters. Unknown and duplicate keys are rejected.
 
 Use a direct image request with anonymous CORS. Set `crossOrigin` before `src` when creating the element in JavaScript. A server-side image optimizer or proxy can lose the browser origin. In JSX:

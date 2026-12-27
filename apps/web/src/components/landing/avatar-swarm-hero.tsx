@@ -1,11 +1,10 @@
 "use client";
 
-import { Avatar } from "@blobz/react";
 import { ArrowDown, ArrowRight, Code2 } from "lucide-react";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-
 import styles from "@/app/landing.module.css";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 
 const PREFIXES = ["b", "bl", "blo", "blob", "blobz"] as const;

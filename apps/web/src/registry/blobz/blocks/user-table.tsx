@@ -3,9 +3,9 @@ import type { ComponentProps } from "react";
 
 import {
 	Avatar,
-	AvatarFallback,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -66,12 +66,7 @@ export function UserTable({ className, users, ...props }: UserTableProps) {
 								<AvatarProfile className="p-0">
 									<Avatar frame={user.avatar.frame}>
 										<AvatarImage alt="" src={user.avatar.src} />
-										<AvatarFallback
-											alt=""
-											choices={user.avatar.choices}
-											name={user.avatar.name}
-											palette={user.avatar.palette}
-										/>
+										<AvatarSourceFallback alt="" source={user.avatar} />
 									</Avatar>
 									<AvatarProfileContent>
 										<AvatarProfileName>{user.name}</AvatarProfileName>

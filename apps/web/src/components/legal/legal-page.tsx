@@ -1,5 +1,5 @@
-import { Avatar } from "@blobz/react";
 import type { ReactNode } from "react";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 import styles from "./legal-page.module.css";
 
 interface SectionLink {

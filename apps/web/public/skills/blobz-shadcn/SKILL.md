@@ -33,13 +33,13 @@ export function PersonAvatar({ person }: { person: Person }) {
   return (
     <Avatar size="lg" frame="circle">
       {person.photo && <AvatarImage src={person.photo} alt={alt} />}
-      <AvatarFallback name={person.id} alt={alt} palette={["#eef9ff", "#38bdf8"]} />
+      <AvatarFallback name={person.id} alt={alt} variant="concentrix" options={{ pattern: "rings" }} />
     </Avatar>
   );
 }
 ```
 
-The Base UI image handles loading, failure and URL changes. Supply `name` without children for a generated fallback. Children take precedence when provided. Use `alt=""` for both images beside a visible name. Prefer an opaque stable ID, including numeric zero. The palette order is background then body.
+The Base UI image handles loading, failure and URL changes. Supply `name` without children for a generated fallback. Children take precedence when provided. Use `alt=""` for both images beside a visible name. Prefer an opaque stable ID, including numeric zero. Art variants and semantic `options` belong on `AvatarFallback` or the block `avatar` source, not the root surface variant. Explicit variants use native seeded colors unless overridden. The palette order is background then body. Numeric `choices` is legacy and planned for deprecation. [Variant reference](https://blobz.lirena.in/docs/variants.md).
 
 Avatar sizes are `sm` (32px), `default` (40px), `lg` (48px) and `xl` (64px). Frames are `rounded`, `circle` and `square`. Variants are `default`, `outline` and `elevated`. Use `className` for custom sizes. Preserve the registry's online and away CSS variables in the light and dark themes.
 

@@ -1,0 +1,109 @@
+---
+lastUpdated: "2026-12-27"
+title: Migrate existing Blobz integrations
+description: Move from numeric choices and legacy custom avatars to variant-specific semantic options while retaining as much of your existing appearance as possible.
+---
+
+The new API uses one generator, an explicit `variant`, and a typed `options` object across React, Avatar Core, and hosted URLs.
+
+**Upcoming deprecation:** `makeAvatar()`, numeric input `choices`, `createCustomAvatar()`, and React `CustomAvatar` remain supported for backward compatibility today. These legacy entry points are planned for deprecation in a newer release. No legacy entry point is removed in v2.0.0, but the original Blobz trait catalogue has changed.
+
+## Preserve the original palette
+
+Omitting `variant` preserves the default purple pair. Explicit `variant: "blobz"` without a palette chooses native colors from the name. To preserve existing colors, pass the original palette explicitly.
+
+```tsx
+// Before
+<Avatar name="Janaki" />
+
+// After: same legacy colors
+<Avatar name="Janaki" variant="blobz" palette={["#f2f1f4", "#7c6cf2"]} />
+
+// New native colors
+<Avatar name="Janaki" variant="blobz" />
+```
+
+## Removed traits in v2
+
+The original Blobz variant now has 13 eye styles and 9 mouth styles. The other variants are unaffected. For generated avatars, surviving seed-selected traits remain stable; retired seed slots resolve to the following replacements:
+
+| Removed | Replacement |
+| --- | --- |
+| Eyes: `oval` | `dots` |
+| Mouth: `flat` | `smirk` |
+| Mouth: `frown` | `angry` |
+| Mouth: `wobbly` | `smile` |
+| Mouth: `oh` | `open` |
+
+Explicit options and saved custom definitions using these retired names must be updated. Numeric `eyeI` and `mouthI` indices are compacted in v2; do not reuse old indices directly. For exact historical artwork, pin the previous package version or retain saved SVGs.
+
+## Replace numeric choices
+
+```tsx
+// Before
+<Avatar name="Janaki" choices={{ shapeI: 16, eyeI: 6, mouthI: 10 }} />
+
+// After
+<Avatar
+  name="Janaki"
+  variant="blobz"
+  palette={["#f2f1f4", "#7c6cf2"]}
+  options={{ shape: "leaf", eyes: "distorted", mouth: "wide smile" }}
+/>
+```
+
+When both are supplied, semantic options override overlapping numeric choices. Unspecified traits remain name-generated. See [the Blobz options catalogue](/docs/variants/blobz).
+
+## Migrate the positional generator
+
+```ts
+// Before
+const avatar = makeAvatar("Janaki", ["#f2f1f4", "#7c6cf2"], "circle");
+
+// After
+const avatar = createAvatar({
+  name: "Janaki",
+  variant: "blobz",
+  palette: ["#f2f1f4", "#7c6cf2"],
+  frame: "circle",
+});
+```
+
+For saved numeric choices, use the previous package version to generate the legacy result first and convert the complete resolved choices with `toCustomAvatarChoices`. Replace any retired traits using the table above. Preserve the same seed, frame, and palette when passing the converted object as `options`.
+
+## Migrate a complete custom face
+
+Version 1 custom definitions remain seed-independent and valid if they use supported traits. Replace any retired eye or mouth names first. To move to the unified API, use a persistent seed and pass the complete semantic definition as options:
+
+```tsx
+// Before
+<CustomAvatar definition={definition} size={64} />
+
+// After
+<Avatar
+  name={user.id}
+  variant="blobz"
+  frame={definition.frame}
+  palette={definition.palette}
+  options={definition.choices}
+  size={64}
+  alt={user.name}
+/>
+```
+
+The unified API still requires a name. Fully pinned surviving traits and an explicit palette preserve their visual appearance, but the generated SVG IDs, accessible label, and metadata can differ from the seed-independent legacy result. If exact SVG bytes or legacy semantics matter, pin the previous package version or keep saved SVGs.
+
+## Registry and HTTP
+
+For installed shadcn components, keep your `Avatar` root and photos. Pass the art style and options to `AvatarFallback`, not the root's surface variant:
+
+```tsx
+<Avatar variant="outline">
+  <AvatarImage src={user.photoUrl} alt="" />
+  <AvatarFallback name={user.id} variant="concentrix" options={{ pattern: "rings" }} alt="" />
+</Avatar>
+```
+
+For existing hosted URLs, no change is required. Add `variant` and the URL-encoded `options` JSON when ready; include the original palette if retaining old Blobz colors. See the [API quickstart](/docs/api/quickstart).
+
+Before rollout, compare representative seeds and saved custom faces, preserve user-uploaded photos, and pin the package version or keep saved SVGs when exact historical appearance is required.

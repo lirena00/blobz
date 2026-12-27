@@ -4,9 +4,9 @@ import { cn } from "cn";
 import type { ReactNode } from "react";
 import {
 	Avatar,
-	AvatarFallback,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 } from "@/components/ui/avatar";
 import {
 	DropdownMenu,
@@ -66,12 +66,7 @@ export function AvatarAccountMenu({
 			>
 				<Avatar frame={avatar.frame} variant="outline">
 					<AvatarImage alt="" src={avatar.src} />
-					<AvatarFallback
-						alt=""
-						choices={avatar.choices}
-						name={avatar.name}
-						palette={avatar.palette}
-					/>
+					<AvatarSourceFallback alt="" source={avatar} />
 				</Avatar>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent
@@ -84,12 +79,7 @@ export function AvatarAccountMenu({
 						<AvatarProfile density="compact">
 							<Avatar frame={avatar.frame} size="lg">
 								<AvatarImage alt="" src={avatar.src} />
-								<AvatarFallback
-									alt=""
-									choices={avatar.choices}
-									name={avatar.name}
-									palette={avatar.palette}
-								/>
+								<AvatarSourceFallback alt="" source={avatar} />
 							</Avatar>
 							<AvatarProfileContent>
 								<AvatarProfileName>{name}</AvatarProfileName>

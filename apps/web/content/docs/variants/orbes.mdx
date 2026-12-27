@@ -1,0 +1,61 @@
+---
+lastUpdated: "2026-12-27"
+title: Orbes
+description: Abstract glowing spheres with layered light, gradient spectra, and grain.
+---
+
+import { Avatar } from "@blobz/react";
+
+Orbes creates abstract glowing spheres with procedural SVG grain. Use it for projects, agents, workspaces, or people who prefer an abstract identity. The artwork is always circular with a transparent exterior and dark internal shadow.
+
+<div className="not-prose my-6 flex flex-wrap items-center gap-3">
+  <Avatar name="Janaki" variant="orbes" size={84} />
+  <Avatar name="Vikram" variant="orbes" size={84} />
+  <Avatar name="Kalpana" variant="orbes" size={84} />
+  <Avatar name="Ada" variant="orbes" size={84} />
+  <Avatar name="Pingala" variant="orbes" size={84} />
+</div>
+
+## Customize the artwork
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name="Janaki" variant="orbes" options={{ palette: "Nebula", lighting: "aurora", glow: 100 }} />
+```
+
+<VariantGallery variant="orbes" />
+
+## Color palettes
+
+Leave `palette` and `options.palette` off for name-seeded colors. Select a named four-color spectrum with `options.palette`, or use a top-level pair to derive a custom spectrum. The first color tints the internal dark shadow, not an exterior background. Light shadow colors are darkened. Customize `band`, `blush`, `deep`, and `rim` independently.
+
+<VariantGallery variant="orbes" mode="palettes" />
+
+## Options reference
+
+All options are optional; unset traits are generated from the name. These same fields work in [React](/docs/react/avatar), [Avatar Core](/docs/core), and the [hosted API](/docs/api/variant-options). Values are case-sensitive.
+
+The shared `frame` prop is accepted but does not change the sphere's shape. `surface` accepts only `dark`.
+
+| Option | Accepted values |
+| --- | --- |
+| `lighting` | `aurora`, `classic`, `dawn`, `eclipse`, `halo`, `prism`, `tide` |
+| `palette` | `Prism`, `Aurora`, `Nebula`, `Solar`, `Tide`, `Mirage`, `Lime`, `Ultraviolet` |
+| `surface` | `dark` |
+| `background` | Six-digit hex color including `#`, `transparent`, or `none`; tints the dark internal shadow |
+| `band` | Six-digit hex color including `#` |
+| `blush` | Six-digit hex color including `#` |
+| `deep` | Six-digit hex color including `#` |
+| `rim` | Six-digit hex color including `#` |
+| `angle` | Integer from -180 to 180 |
+| `brightness` | Integer from 60 to 140 |
+| `darkness` | Integer from 0 to 100 |
+| `glow` | Integer from 0 to 160 |
+| `grain` | Integer from 0 to 160 |
+| `rimWidth` | Integer from 30 to 180 |
+| `offset` | Number from -0.15 to 0.15 |
+| `phase` | Number from 0 to twice pi (radians) |
+| `radius` | Number from 0.25 to 0.5 |
+
+[Try Orbes in the playground](/create) · [Browse all variants](/docs/variants)

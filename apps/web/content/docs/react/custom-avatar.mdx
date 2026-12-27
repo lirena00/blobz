@@ -1,9 +1,12 @@
 ---
+lastUpdated: "2026-12-27"
 title: CustomAvatar
 description: Render a complete serializable face definition with semantic choice names.
 ---
 
 import { CustomAvatar } from "@blobz/react/custom";
+
+**Legacy API:** `CustomAvatar` remains supported for backward compatibility and is planned for deprecation in a future release. Use `Avatar` with semantic `options` for new integrations. See [migration](/docs/migrate/blobz).
 
 `CustomAvatar` does not use a name to choose any facial feature. Every choice is explicit, readable, and serializable.
 
@@ -62,10 +65,10 @@ const definition: CustomAvatarValue = {
 | Property | Allowed values |
 | --- | --- |
 | `shape` | `eared`, `lopsided`, `pillow`, `star`, `ghost`, `pebble`, `squircle`, `pentagon`, `flower`, `clover`, `sun`, `fuzz`, `sparkle`, `pill`, `quarter`, `round`, `leaf`, `soft triangle`, `cloud`, `drop`, `bean` |
-| `eyes` | `big`, `dots`, `sleepy`, `happy`, `wink`, `squint`, `distorted`, `grumpy`, `uneven`, `oval`, `side-eye`, `crossed`, `shocked`, `peep wink` |
+| `eyes` | `big`, `dots`, `sleepy`, `happy`, `wink`, `squint`, `distorted`, `grumpy`, `uneven`, `side-eye`, `crossed`, `shocked`, `peep wink` |
 | `look` | `centre`, `left`, `right`, `up`, `down` |
 | `eyeSpacing` | `close`, `medium`, `wide` |
-| `mouth` | `smile`, `flat`, `open`, `frown`, `oh`, `smirk`, `tongue out`, `grin`, `buck teeth`, `wobbly`, `wide smile`, `uwu`, `angry` |
+| `mouth` | `smile`, `open`, `smirk`, `tongue out`, `grin`, `buck teeth`, `wide smile`, `uwu`, `angry` |
 | `brows` | `none`, `raised`, `angry`, `worried`, `flat`, `quizzical`, `high`, `unibrow` |
 | `mirrored` | `boolean` |
 | `faceAngle` | Integer from −12 to 12 |

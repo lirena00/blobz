@@ -1,3 +1,4 @@
+import type { AvatarVariant } from "@blobz/avatar-core";
 import {
 	Tabs,
 	TabsContent,
@@ -8,27 +9,31 @@ import { ServerCodeBlock } from "fumadocs-ui/components/codeblock.rsc";
 import { ArrowUpRight, Code2, Component, Globe2 } from "lucide-react";
 import Link from "next/link";
 import { ComponentInstallation } from "@/components/docs/component-installation";
+import { SiteVariantContent } from "@/components/site-variant";
 import segmented from "../segmented-tabs.module.css";
 
-const REACT_EXAMPLE = `import { Avatar } from "@blobz/react";
+const reactExample = (
+	variant: AvatarVariant
+) => `import { Avatar } from "@blobz/react";
 
 <Avatar
   name={user.id}
+  variant="${variant}"
   palette={["#eef9ff", "#38bdf8"]}
   size={48}
 />`;
 
-const SHADCN_EXAMPLE = `import {
+const shadcnExample = (variant: AvatarVariant) => `import {
   Avatar,
   AvatarFallback,
 } from "@/components/ui/avatar";
 
 <Avatar>
-  <AvatarFallback name={user.id} />
+  <AvatarFallback name={user.id} variant="${variant}" />
 </Avatar>`;
 
-const API_EXAMPLE = `<img
-  src="https://blobz.lirena.in/api/v1/avatars/YOUR_ENDPOINT_ID?name=user_123"
+const apiExample = (variant: AvatarVariant) => `<img
+  src="https://blobz.lirena.in/api/v1/avatars/YOUR_ENDPOINT_ID?name=user_123&amp;variant=${variant}&amp;size=48"
   crossorigin="anonymous"
   width="48"
   height="48"
@@ -115,13 +120,38 @@ export function WaysToUse() {
 					value="react"
 				>
 					<ComponentInstallation />
-					<CodeSnippet
-						code={REACT_EXAMPLE}
-						label="your-component.tsx"
-						lang="tsx"
+					<SiteVariantContent
+						blobz={
+							<CodeSnippet
+								code={reactExample("blobz")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
+						concentrix={
+							<CodeSnippet
+								code={reactExample("concentrix")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
+						orbes={
+							<CodeSnippet
+								code={reactExample("orbes")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
+						yarnz={
+							<CodeSnippet
+								code={reactExample("yarnz")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
 					/>
 					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
-						<p>Renders locally · No global stylesheet</p>
+						<p>Renders locally Â· No global stylesheet</p>
 						<Link
 							className="inline-flex min-h-10 items-center gap-1 font-medium text-link hover:underline [&_svg]:size-4"
 							href="/docs/react/installation"
@@ -136,10 +166,35 @@ export function WaysToUse() {
 					value="shadcn"
 				>
 					<ComponentInstallation name="avatar" />
-					<CodeSnippet
-						code={SHADCN_EXAMPLE}
-						label="your-component.tsx"
-						lang="tsx"
+					<SiteVariantContent
+						blobz={
+							<CodeSnippet
+								code={shadcnExample("blobz")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
+						concentrix={
+							<CodeSnippet
+								code={shadcnExample("concentrix")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
+						orbes={
+							<CodeSnippet
+								code={shadcnExample("orbes")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
+						yarnz={
+							<CodeSnippet
+								code={shadcnExample("yarnz")}
+								label="your-component.tsx"
+								lang="tsx"
+							/>
+						}
 					/>
 					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
 						<p>
@@ -161,14 +216,43 @@ export function WaysToUse() {
 				>
 					<div className="text-muted-foreground text-sm leading-6">
 						<p className="mb-2 font-medium text-foreground">
-							Paid hosted API · Any stack
+							Paid hosted API Â· Any stack
 						</p>
 						<p>
 							Activate a plan, approve your website origin, then copy your
 							endpoint ID from the dashboard.
 						</p>
 					</div>
-					<CodeSnippet code={API_EXAMPLE} label="your-page.html" lang="html" />
+					<SiteVariantContent
+						blobz={
+							<CodeSnippet
+								code={apiExample("blobz")}
+								label="your-page.html"
+								lang="html"
+							/>
+						}
+						concentrix={
+							<CodeSnippet
+								code={apiExample("concentrix")}
+								label="your-page.html"
+								lang="html"
+							/>
+						}
+						orbes={
+							<CodeSnippet
+								code={apiExample("orbes")}
+								label="your-page.html"
+								lang="html"
+							/>
+						}
+						yarnz={
+							<CodeSnippet
+								code={apiExample("yarnz")}
+								label="your-page.html"
+								lang="html"
+							/>
+						}
+					/>
 					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
 						<p>Replace YOUR_ENDPOINT_ID with your active endpoint ID.</p>
 						<Link

@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Installation
 description: Install @blobz/react with your preferred package manager.
 ---
@@ -9,14 +10,13 @@ Use a bundler that supports ESM package exports.
 
 ## Basic setup
 
-Generated and semantic custom avatars need no global stylesheet:
+All four avatar variants need no global stylesheet:
 
 ```tsx
 import { Avatar } from "@blobz/react";
-import { CustomAvatar } from "@blobz/react/custom";
 ```
 
-Both components are usable from React Server Components because they render without hooks or browser-only APIs.
+Avatar is usable from React Server Components because they render without hooks or browser-only APIs.
 
 ## Tree-shakable entry points
 
@@ -26,6 +26,6 @@ Import from the documented subpath instead of a package-wide barrel.
 // Generated avatar only
 import { Avatar } from "@blobz/react";
 
-// Semantic custom avatar only
+// Legacy custom avatar (backward compatibility)
 import { CustomAvatar } from "@blobz/react/custom";
 ```

@@ -1,12 +1,11 @@
 "use client";
 
-import { Avatar } from "@blobz/react";
 import { cn } from "@blobz/ui/lib/utils";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-
 import type { ReactNode } from "react";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 import { HeaderMobileMenu } from "./header-mobile-menu";
 import UserMenu from "./user-menu";
 
@@ -44,13 +43,7 @@ export default function Header({
 				className="pointer-events-auto inline-flex w-fit items-center gap-2.5 rounded-full font-semibold text-xl tracking-tight"
 				href="/"
 			>
-				<Avatar
-					alt=""
-					frame="circle"
-					name="blobz"
-					palette={["#eaf8ff", "#38bdf8"]}
-					size={34}
-				/>
+				<Avatar alt="" frame="circle" name="blobz" size={34} />
 				blobz
 			</Link>
 			<nav

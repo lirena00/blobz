@@ -67,9 +67,10 @@ export default function RootLayout({
 }>) {
 	return (
 		<html
-			className={cn("font-sans", inter.variable)}
+			className={cn("dark font-sans", inter.variable)}
 			data-scroll-behavior="smooth"
 			lang="en"
+			style={{ colorScheme: "dark" }}
 			suppressHydrationWarning
 		>
 			<body className={cn(geistMono.variable, "antialiased")}>

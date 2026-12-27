@@ -2,10 +2,10 @@
 import "@/test/dom";
 import { afterEach, describe, expect, test } from "bun:test";
 import { setTimeout as delay } from "node:timers/promises";
-import type { AvatarDefinition } from "@blobz/avatar-core";
+import { createAvatar } from "@blobz/avatar-core";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { AvatarBuilder } from "./avatar-builder";
+import { AvatarBuilder, type AvatarBuilderValue } from "./avatar-builder";
 import { AvatarPalettePicker } from "./avatar-palette-picker";
 
 const mountedRoots: Root[] = [];
@@ -28,8 +28,8 @@ afterEach(() => {
 
 describe("AvatarBuilder", () => {
 	test("renders preview actions and applies a named palette", () => {
-		const changes: AvatarDefinition[] = [];
-		const recordChange = (value: AvatarDefinition) => {
+		const changes: AvatarBuilderValue[] = [];
+		const recordChange = (value: AvatarBuilderValue) => {
 			changes.push(value);
 		};
 		const container = document.createElement("div");
@@ -58,9 +58,9 @@ describe("AvatarBuilder", () => {
 		expect(paletteButton?.getAttribute("aria-pressed")).toBe("true");
 	});
 
-	test("switches to custom mode and emits semantic choices", () => {
-		const changes: AvatarDefinition[] = [];
-		const recordChange = (value: AvatarDefinition) => {
+	test("switches to custom mode and emits semantic options", () => {
+		const changes: AvatarBuilderValue[] = [];
+		const recordChange = (value: AvatarBuilderValue) => {
 			changes.push(value);
 		};
 		const container = document.createElement("div");
@@ -76,13 +76,34 @@ describe("AvatarBuilder", () => {
 		const modeButtons = container.querySelectorAll(
 			".blobz-builder__mode-switch button"
 		);
+		const generatedPreview = container
+			.querySelector(".blobz-builder__preview img")
+			?.getAttribute("src");
 		click(modeButtons.item(1));
+		expect(
+			container
+				.querySelector(".blobz-builder__preview img")
+				?.getAttribute("src")
+		).toBe(generatedPreview);
 
 		const customValue = changes.at(-1);
-		expect(customValue?.type).toBe("custom");
+		expect(customValue?.variant).toBe("blobz");
+		expect(customValue?.options).toBeDefined();
+		if (!customValue) {
+			throw new Error("Expected a studio configuration.");
+		}
+		expect(
+			container
+				.querySelector(".blobz-builder__preview img")
+				?.getAttribute("src")
+		).toBe(
+			`data:image/svg+xml;charset=utf-8,${encodeURIComponent(createAvatar(customValue).svg)}`
+		);
 		expect(container.querySelector("[data-mode='custom']")).not.toBeNull();
 		expect(
-			container.querySelector("img[data-blobz-source='custom']")
+			container.querySelector(
+				".blobz-builder__preview img[data-blobz-source='generated']"
+			)
 		).not.toBeNull();
 	});
 
@@ -152,8 +173,8 @@ describe("AvatarBuilder", () => {
 	});
 
 	test("preserves a manual draft while switching modes", () => {
-		const changes: AvatarDefinition[] = [];
-		const recordChange = (value: AvatarDefinition) => {
+		const changes: AvatarBuilderValue[] = [];
+		const recordChange = (value: AvatarBuilderValue) => {
 			changes.push(value);
 		};
 		const container = document.createElement("div");
@@ -172,11 +193,11 @@ describe("AvatarBuilder", () => {
 		click(container.querySelector("button[aria-label='Use blob shape: leaf']"));
 
 		const edited = changes.at(-1);
-		expect(edited?.type).toBe("custom");
-		if (edited?.type !== "custom") {
+		expect(edited?.options).toBeDefined();
+		if (!edited?.options) {
 			throw new Error("Expected a custom avatar definition.");
 		}
-		expect(edited.choices.shape).toBe("leaf");
+		expect(edited.options.shape).toBe("leaf");
 
 		modeButtons = container.querySelectorAll(
 			".blobz-builder__mode-switch button"
@@ -188,10 +209,10 @@ describe("AvatarBuilder", () => {
 		click(modeButtons.item(1));
 
 		const restored = changes.at(-1);
-		if (restored?.type !== "custom") {
+		if (!restored?.options) {
 			throw new Error("Expected the custom avatar draft to be restored.");
 		}
-		expect(restored.choices.shape).toBe("leaf");
+		expect(restored.options.shape).toBe("leaf");
 	});
 });
 

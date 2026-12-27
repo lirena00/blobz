@@ -1,0 +1,150 @@
+.page {
+	min-height: 100vh;
+	padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.floating,
+.inline {
+	min-width: 0;
+	padding: 0;
+	margin: 0;
+	border: 0;
+}
+
+.floating {
+	position: fixed;
+	bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+	left: 50%;
+	z-index: 40;
+	width: max-content;
+	max-width: calc(100vw - 2rem);
+	transform: translateX(-50%);
+}
+
+.inline {
+	width: max-content;
+	max-width: 100%;
+}
+
+.pill {
+	--active-variant: 0;
+	--pill-padding: 0.25rem;
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	padding: var(--pill-padding);
+	background: var(--card);
+	border-radius: 999px;
+	isolation: isolate;
+}
+
+.floating .pill {
+	box-shadow:
+		0 8px 32px rgb(0 0 0 / 40%),
+		0 1px 4px rgb(0 0 0 / 25%);
+}
+
+.pill[data-variant="concentrix"] {
+	--active-variant: 1;
+}
+
+.pill[data-variant="yarnz"] {
+	--active-variant: 2;
+}
+
+.pill[data-variant="orbes"] {
+	--active-variant: 3;
+}
+
+.pill::before {
+	position: absolute;
+	inset-block: var(--pill-padding);
+	left: var(--pill-padding);
+	z-index: -1;
+	width: calc((100% - 2 * var(--pill-padding)) / 4);
+	content: "";
+	background: var(--primary);
+	border-radius: inherit;
+	transform: translateX(calc(100% * var(--active-variant)));
+	transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.option {
+	min-width: 0;
+	cursor: pointer;
+}
+
+.label {
+	display: flex;
+	gap: 0.4rem;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding-inline: 0.7rem;
+	font-size: 0.8125rem;
+	font-weight: 550;
+	color: var(--muted-foreground);
+	white-space: nowrap;
+	border-radius: 999px;
+	transition:
+		color 140ms ease-out,
+		transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.label img {
+	flex: none;
+}
+
+.option:active .label {
+	transform: scale(0.97);
+}
+
+.option input:checked + .label {
+	color: var(--primary-foreground);
+}
+
+.option input:focus-visible + .label {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+
+.pill:has(:focus-visible):not(:hover)::before,
+.pill:has(:focus-visible):not(:hover) .label {
+	transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.option:hover input:not(:checked) + .label {
+		color: var(--foreground);
+	}
+}
+
+@media (max-width: 420px) {
+	.label {
+		gap: 0.25rem;
+		padding-inline: 0.35rem;
+		font-size: 0.75rem;
+	}
+
+	.label img {
+		width: 20px;
+		height: 20px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pill::before,
+	.label {
+		transition: none;
+	}
+
+	.option:active .label {
+		transform: none;
+	}
+}
+
+@media (max-width: 400px) {
+	.label img {
+		display: none;
+	}
+}

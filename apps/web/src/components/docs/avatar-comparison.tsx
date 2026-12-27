@@ -1,7 +1,10 @@
-import { Avatar } from "@blobz/react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import {
+	SiteAvatar as Avatar,
+	SiteVariantName,
+} from "@/components/site-variant";
 import {
 	AVATAR_GUIDES,
 	type AvatarGuide,
@@ -16,11 +19,6 @@ const names = [
 	"Jaya Anand",
 	DEMO_PEOPLE.kalpanaChawla,
 ];
-const palettes = [
-	["#e8f7ff", "#38bdf8"],
-	["#fff7ed", "#fd8a6a"],
-	["#faf5ff", "#c084fc"],
-] as const;
 
 function Samples({ source }: { readonly source: AvatarGuide | "blobz" }) {
 	if (source === "dicebear" || source === "boring-avatars") {
@@ -37,7 +35,7 @@ function Samples({ source }: { readonly source: AvatarGuide | "blobz" }) {
 	}
 	return (
 		<div className="grid grid-cols-3 gap-[3.125%]">
-			{names.map((name, index) =>
+			{names.map((name) =>
 				source === "shadcn" ? (
 					<span
 						className="flex aspect-square items-center justify-center rounded-full bg-muted font-medium @lg:text-lg @sm:text-base text-foreground text-xs"
@@ -49,14 +47,7 @@ function Samples({ source }: { readonly source: AvatarGuide | "blobz" }) {
 							.join("")}
 					</span>
 				) : (
-					<Avatar
-						alt=""
-						frame="circle"
-						key={name}
-						name={name}
-						palette={palettes[index]}
-						size="100%"
-					/>
+					<Avatar alt="" frame="circle" key={name} name={name} size="100%" />
 				)
 			)}
 		</div>
@@ -83,7 +74,7 @@ export function AvatarComparison({ source }: { readonly source: AvatarGuide }) {
 				/>
 				<div className="w-full max-w-56">
 					<p className="mb-3 text-center font-medium text-sm">
-						Blobz{" "}
+						<SiteVariantName />{" "}
 						<span className="block @sm:inline font-normal text-muted-foreground text-xs">
 							Generated
 						</span>

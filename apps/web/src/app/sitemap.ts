@@ -11,10 +11,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
 		"/terms-and-conditions",
 		"/cookie-policy",
 		"/refund-policy",
-		...source.getPages().map((page) => page.url),
 	];
 
-	return [...new Set(paths)].map((path) => ({
-		url: new URL(path, SITE_URL).toString(),
-	}));
+	return [
+		...paths.map((path) => ({ url: new URL(path, SITE_URL).toString() })),
+		...source.getPages().map((page) => ({
+			lastModified: page.data.lastUpdated,
+			url: new URL(page.url, SITE_URL).toString(),
+		})),
+	];
 }

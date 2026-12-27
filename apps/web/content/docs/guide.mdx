@@ -1,0 +1,67 @@
+---
+lastUpdated: "2026-12-27"
+title: Getting started
+description: Choose a stable seed, select an avatar style, and customize it across any integration.
+---
+
+## 1. Pick an integration
+
+- [React](/docs/react/installation) for local rendering in your own UI.
+- [shadcn components](/docs/components) for editable avatar fallbacks, groups, account menus, profile cards, chats and more.
+- [Avatar Core](/docs/core) for SVG generation outside React.
+- [Hosted API](/docs/api/quickstart) for a paid browser image endpoint.
+
+## 2. Use a stable name and select a variant
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name={user.id} variant="concentrix" frame="circle" size={48} alt={user.name} />
+```
+
+Use an opaque, persistent user ID rather than a random number or changing display name. The normalized seed is trimmed and lowercased.
+
+Explicit variants use their name-seeded native palettes by default. Pick the art direction based on the identity you want to express:
+
+| Variant | Best for | Options to explore |
+| --- | --- | --- |
+| [Blobz](/docs/variants/blobz) | Expressive profiles and playful characters | Shape, eyes, mouth, pose |
+| [Concentrix](/docs/variants/concentrix) | Geometric identities and branded teams | Pattern, bands, rays, expression |
+| [Yarnz](/docs/variants/yarnz) | Soft, tactile characters | Winding, curls, strands, expression |
+| [Orbes](/docs/variants/orbes) | Abstract identities, projects, and agents | Lighting, grain, glow, color spectrum |
+
+Try them in the [studio](/create). Orbes is always circular; the other variants also support rounded and square frames.
+
+## 3. Customize only what matters
+
+```tsx
+<Avatar name={user.id} variant="concentrix" options={{ pattern: "sparkle", palette: "Orchid" }} />
+```
+
+The same configuration works outside React:
+
+```ts
+import { createAvatar } from "@blobz/avatar-core";
+
+const { svg } = createAvatar({
+  name: user.id,
+  variant: "concentrix",
+  options: { pattern: "sparkle", palette: "Orchid" },
+});
+```
+
+The `options` object is the recommended way to pin traits. All other traits are generated from the seed. For branding, provide a top-level two-color `palette` pair, or choose a native preset with `options.palette` when the selected style supports it.
+
+## 4. Keep the user's identity
+
+Use the studio’s Code dialog to copy the JSON configuration, or download SVG/PNG. Save the name, selected variant, frame, palette (if explicit) and semantic options. You do not need to store the SVG for normal deterministic rendering. If an exact appearance must survive future renderer changes, keep a copy of the SVG or pin the renderer version.
+
+Preserve existing profile photos and use generated avatars as their fallback. Verify the loading, failed and missing-photo states.
+
+## 5. Upgrade existing code
+
+The legacy numeric `choices`, positional `makeAvatar()`, and version 1 `CustomAvatar` / `createCustomAvatar()` APIs remain supported for backwards compatibility in the current release. They are scheduled for deprecation in a future release; new integrations should use `variant` and semantic `options`.
+
+Version 2 also removes five original Blobz facial traits and compacts their numeric indices. Migrate stored numeric choices using the previous version before upgrading.
+
+[Follow the Blobz migration guide](/docs/migrate/blobz) to upgrade without unintentionally changing existing avatars.

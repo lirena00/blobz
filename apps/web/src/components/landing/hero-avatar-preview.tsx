@@ -1,9 +1,13 @@
 "use client";
 
 import { Popover } from "@base-ui/react/popover";
-import { Avatar } from "@blobz/react";
+import { createAvatar } from "@blobz/avatar-core";
 import { ChevronDown, Pencil, RotateCcw } from "lucide-react";
 import { type ChangeEvent, useCallback, useRef } from "react";
+import {
+	SiteAvatar as Avatar,
+	useSiteVariant,
+} from "@/components/site-variant";
 
 import { PERSONAL_AVATAR_PALETTE } from "./hero-avatar-presets";
 import styles from "./hero-avatar-preview.module.css";
@@ -24,13 +28,18 @@ function DockAvatarContent({
 	readonly name: string;
 	readonly avatarName: string;
 }) {
+	const { variant } = useSiteVariant();
+	const palette =
+		variant === "concentrix" || variant === "orbes"
+			? undefined
+			: PERSONAL_AVATAR_PALETTE;
 	return (
 		<>
 			<Avatar
 				alt=""
 				frame="circle"
 				name={avatarName}
-				palette={PERSONAL_AVATAR_PALETTE}
+				palette={palette}
 				size={38}
 			/>
 			<span className={styles.triggerLabel}>
@@ -48,10 +57,23 @@ function DockAvatarContent({
 }
 
 export function HeroAvatarPreview() {
+	const { variant } = useSiteVariant();
+	const palette =
+		variant === "concentrix" || variant === "orbes"
+			? undefined
+			: PERSONAL_AVATAR_PALETTE;
 	const { name, setName } = useLandingName();
 	const nameInput = useRef<HTMLInputElement>(null);
 	const avatarName = name.trim() || DEFAULT_HOME_NAME;
+	const concentrixColors =
+		variant === "concentrix"
+			? createAvatar({ name: avatarName, variant: "concentrix" }).choices
+			: null;
 
+	const orbesColors =
+		variant === "orbes"
+			? createAvatar({ name: avatarName, variant: "orbes" }).choices
+			: null;
 	const changeName = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
 			setName(event.currentTarget.value);
@@ -102,12 +124,12 @@ export function HeroAvatarPreview() {
 									<ChevronDown aria-hidden="true" />
 								</Popover.Close>
 							</div>
-							<div className={styles.avatarImage}>
+							<div className={styles.avatarImage} data-variant={variant}>
 								<Avatar
-									alt={`Blobz avatar for ${avatarName}`}
+									alt={`Avatar for ${avatarName}`}
 									frame="square"
 									name={avatarName}
-									palette={["transparent", PERSONAL_AVATAR_PALETTE[1]]}
+									palette={palette ? ["transparent", palette[1]] : undefined}
 									size="100%"
 								/>
 							</div>
@@ -116,9 +138,15 @@ export function HeroAvatarPreview() {
 									<span
 										aria-hidden="true"
 										className="size-2 rounded-full"
-										style={{ backgroundColor: PERSONAL_AVATAR_PALETTE[1] }}
+										style={{
+											backgroundColor:
+												concentrixColors?.outer ??
+												orbesColors?.band ??
+												PERSONAL_AVATAR_PALETTE[1],
+										}}
 									/>
-									Sky palette
+									{concentrixColors?.palette ?? orbesColors?.palette ?? "Sky"}{" "}
+									palette
 								</span>
 								<span
 									aria-hidden="true"
@@ -133,7 +161,7 @@ export function HeroAvatarPreview() {
 								alt=""
 								frame="circle"
 								name={avatarName}
-								palette={PERSONAL_AVATAR_PALETTE}
+								palette={palette}
 								size={38}
 							/>
 							<label className={styles.editorLabel}>

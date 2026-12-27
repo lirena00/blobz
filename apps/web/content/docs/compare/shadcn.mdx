@@ -1,11 +1,12 @@
 ---
+lastUpdated: "2026-12-27"
 title: Blobz vs shadcn/ui
 description: Choose a fallback for profiles without a photo.
 ---
 
 <AvatarComparison source="shadcn" />
 
-**Keep shadcn/ui** when the initials are useful on their own. **Use Blobz’s shadcn component** when you want a face for every profile, including people who never upload a photo.
+**Keep shadcn/ui** when the initials are useful on their own. **Use Blobz’s shadcn component** when you want a generated identity for every profile, including people who never upload a photo.
 
 ## Where Blobz helps
 
@@ -14,7 +15,7 @@ Two teammates named Janaki Ammal and Jaya Anand both show up as **JA**. Their fu
 | Need | shadcn/ui | Blobz for shadcn |
 | --- | --- | --- |
 | A photo when available | `AvatarImage` | `AvatarImage` |
-| A fallback you control | Render initials, an icon or custom children. | Keep custom children or pass a `name` to generate a face. |
+| A fallback you control | Render initials, an icon or custom children. | Keep custom children or pass a `name`, `variant`, and optional `options` to generate an avatar. |
 | A round crop | Style the avatar with your theme. | Set `frame="circle"` on the root to crop both sources. |
 | Status and groups | Compose badges and group counts. | Add a status, unread count or overlapping group. |
 
@@ -34,10 +35,10 @@ With [Blobz Avatar](/docs/components/avatar), pass the ID directly. The photo st
 ```tsx
 <Avatar frame="circle">
   <AvatarImage src={user.photoUrl} alt={user.name} />
-  <AvatarFallback name={user.id} alt={user.name} />
+  <AvatarFallback name={user.id} variant="concentrix" options={{ pattern: "rings" }} alt={user.name} />
 </Avatar>
 ```
 
-If your team has a heavily customized shadcn component, keep it and put `@blobz/react` inside the fallback. That gives you the generated face while preserving your existing styles and behavior.
+If your team has a heavily customized shadcn component, keep it and put `@blobz/react` inside the fallback. That gives you generated artwork while preserving your existing styles and behavior. Choose from [all four variants](/docs/variants).
 
 [See the two-line shadcn migration and the custom wrapper option](/docs/migrate/shadcn).

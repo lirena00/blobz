@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: API quickstart
 description: Approve a website and embed a deterministic SVG avatar in three steps.
 ---
@@ -23,7 +24,7 @@ An origin is only the scheme, hostname, and optional port. Do not include a path
 
 ```html
 <img
-  src="https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID?name=Janaki&amp;frame=rounded&amp;palette=%23f2f1f4%2C%237c6cf2&amp;size=80"
+  src="https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID?name=Janaki&amp;variant=concentrix&amp;frame=rounded&amp;size=80"
   crossorigin="anonymous"
   width="80"
   height="80"
@@ -38,11 +39,28 @@ An origin is only the scheme, hostname, and optional port. Do not include a path
 | Parameter | Required | Default | Rules |
 | --- | --- | --- | --- |
 | `name` | yes | None | Trimmed string, 1–256 characters |
-| `frame` | no | `rounded` | `rounded`, `circle`, or `square` |
-| `palette` | no | `#f2f1f4,#7c6cf2` | Background and body as two comma-separated six-digit hex colours |
+| `variant` | no | Legacy Blobz | `blobz`, `concentrix`, `yarnz`, or `orbes` |
+| `frame` | no | `rounded` | `rounded`, `circle`, or `square`; ignored by Orbes |
+| `palette` | no | Native variant palette | Background and body, comma-separated; six-digit hex colours, or `transparent` / `none` for background |
+| `options` | no | Name-generated traits | URL-encoded JSON object of semantic overrides for the selected variant |
 | `size` | no | `80` | Integer from 16 to 1024 pixels |
 
-Unknown parameters, repeated parameters, missing `name`, malformed colours, and out-of-range sizes return `422`. The full URL may not exceed 4096 characters.
+Unknown or repeated parameters, missing `name`, malformed colours, out-of-range sizes, and malformed or invalid `options` return `422`. The full URL may not exceed 4096 characters.
+
+**Backward compatibility:** existing URLs with no `variant` keep the legacy purple palette (`#f2f1f4,#7c6cf2`) unless a palette is provided. Explicit variant selection uses the same native, name-generated colours as the React package. Orbes always has a transparent exterior; its first palette color tints the dark internal shadow.
+
+## Switch variants
+
+Change only the variant to select different artwork:
+
+```text
+/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=blobz
+/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=concentrix
+/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=yarnz
+/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=orbes
+```
+
+Leave out the palette to use the variant's built-in colours.
 
 ## URL construction
 
@@ -55,9 +73,35 @@ const imageUrl = new URL(
 );
 
 imageUrl.searchParams.set("name", user.id);
+imageUrl.searchParams.set("variant", "concentrix");
 imageUrl.searchParams.set("frame", "circle");
-imageUrl.searchParams.set("palette", "#eef9ff,#38bdf8");
+// Optional: imageUrl.searchParams.set("palette", "#eef9ff,#38bdf8");
 imageUrl.searchParams.set("size", "96");
 ```
 
 When writing literal HTML, escape query separators as `&amp;`. JSX accepts the normal URL string.
+
+## Customize individual traits
+
+Use the optional `options` query parameter for the same semantic overrides as avatar-core and the React package. Unspecified features remain name-generated:
+
+```ts
+imageUrl.searchParams.set("variant", "concentrix");
+imageUrl.searchParams.set(
+  "options",
+  JSON.stringify({ pattern: "burst", rays: 9, palette: "Berry" }),
+);
+```
+
+Other examples:
+
+| Variant | Example options object |
+| --- | --- |
+| Blobz | `{"eyes":"sleepy","mouth":"smile"}` |
+| Concentrix | `{"pattern":"sparkle","bands":5}` |
+| Yarnz | `{"curl":"loop","winding":"crossed"}` |
+| Orbes | `{"lighting":"aurora","palette":"Nebula","glow":100}` |
+
+Use the `options` object for the selected variant only. Use the top-level `palette` parameter for an explicit two-color palette and `options.palette` to select a supported native named palette (Concentrix, Yarnz, and Orbes). The supplied two-color palette takes precedence over the named preset. See [all variant options](/docs/api/variant-options). Use `URLSearchParams` to encode the JSON rather than constructing the query by hand.
+
+See the [complete variant options reference](/docs/api/variant-options) for accepted values.

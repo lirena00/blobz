@@ -1,6 +1,5 @@
 "use client";
 
-import { Avatar } from "@blobz/react";
 import { Button } from "@blobz/ui/components/button";
 import {
 	DropdownMenu,
@@ -14,6 +13,7 @@ import {
 import { LayoutDashboard, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SiteAvatar as Avatar } from "@/components/site-variant";
 
 import { authClient } from "@/lib/auth-client";
 

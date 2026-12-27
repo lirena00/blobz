@@ -1,4 +1,5 @@
 ---
+lastUpdated: "2026-12-27"
 title: Hosted Avatar API
 description: A stable public SVG image endpoint for approved browser origins.
 ---
@@ -13,7 +14,7 @@ It is designed for direct browser embedding, not Bearer-token API calls. The end
 
 ```html
 <img
-  src="https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID?name=Janaki&amp;frame=rounded&amp;palette=%23f2f1f4%2C%237c6cf2&amp;size=80"
+  src="https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID?name=Janaki&amp;variant=concentrix&amp;frame=rounded&amp;size=80"
   crossorigin="anonymous"
   width="80"
   height="80"
@@ -23,7 +24,8 @@ It is designed for direct browser embedding, not Bearer-token API calls. The end
 
 ## Contract at a glance
 
-- `name` is required; frame, palette, and size are optional.
+- `name` is required; `variant`, `frame`, `palette`, `options`, and `size` are optional.
+- Select `blobz`, `concentrix`, `yarnz`, or `orbes` using the same endpoint URL. Existing embeds without a variant retain the original default palette.
 - The same inputs use the same renderer and defaults as `@blobz/react`.
 - Cross-origin browsers must send an `Origin` matching one of the account's approved origins. The Blobz deployment serving the docs is trusted for its same-origin playground.
 - An account can approve five exact origins total.
@@ -31,4 +33,4 @@ It is designed for direct browser embedding, not Bearer-token API calls. The end
 - Rejected requests do not consume the monthly allowance.
 - Every response is uncached with `Cache-Control: no-store`, so every network request reaches quota enforcement.
 
-Continue with the [quickstart](/docs/api/quickstart), then review [origin security](/docs/api/origins-and-security) and [limits and errors](/docs/api/limits-and-errors). The [generated endpoint reference](/docs/api/reference/render-avatar) is sourced from the checked-in OpenAPI schema.
+Explore [variant options](/docs/api/variant-options). Continue with the [quickstart](/docs/api/quickstart), then review [origin security](/docs/api/origins-and-security) and [limits and errors](/docs/api/limits-and-errors). The [generated endpoint reference](/docs/api/reference/render-avatar) is sourced from the checked-in OpenAPI schema.

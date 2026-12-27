@@ -1,0 +1,63 @@
+---
+lastUpdated: "2026-12-27"
+title: Concentrix
+description: Playful layered geometric characters with colorful bands and patterns.
+---
+
+import { Avatar } from "@blobz/react";
+
+Concentrix creates layered geometric characters with playful faces. Use it for teams, project identities, community avatars, and stickers. Change a pattern while keeping the face and native palette consistent.
+
+<div className="not-prose my-6 flex flex-wrap items-center gap-3">
+  <Avatar name="Janaki" variant="concentrix" size={84} />
+  <Avatar name="Vikram" variant="concentrix" size={84} />
+  <Avatar name="Kalpana" variant="concentrix" size={84} />
+  <Avatar name="Ada" variant="concentrix" size={84} />
+  <Avatar name="Pingala" variant="concentrix" size={84} />
+</div>
+
+## Customize the artwork
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name="Janaki" variant="concentrix" options={{ pattern: "sparkle", bands: 5, palette: "Orchid" }} />
+```
+
+<VariantGallery variant="concentrix" />
+
+## Color palettes
+
+Leave the top-level `palette` off for a native three-color preset seeded from the name. Choose a specific preset with `options.palette`. A top-level two-color `palette` overrides the preset and derives contrasting bands; `core`, `middle`, `outer`, and `background` can refine the colors individually. Use `options.surface: "transparent"` for sticker artwork.
+
+<VariantGallery variant="concentrix" mode="palettes" />
+
+## Options reference
+
+All options are optional; unset traits are generated from the name. These same fields work in [React](/docs/react/avatar), [Avatar Core](/docs/core), and the [hosted API](/docs/api/variant-options). Values are case-sensitive.
+
+The `burst` pattern always has three layers; `rays` controls its ray count. `bands` applies to the other patterns.
+
+| Option | Accepted values |
+| --- | --- |
+| `angle` | Integer from 0 to 359 |
+| `bands` | `4`, `5`, `6` |
+| `expression` | `grin`, `kiss`, `oh`, `smile`, `tongue out`, `uwu` |
+| `eyes` | `cheeky`, `half moon`, `peek`, `playful`, `round` |
+| `faceSize` | `95`, `105`, `115`, `125` |
+| `faceTilt` | Integer from -20 to 20 |
+| `faceX` | Integer from -24 to 24 |
+| `faceY` | Integer from -30 to 24 |
+| `focus` | Integer from 10 to 40 |
+| `gaze` | `center`, `inward`, `left`, `right`, `up`, `up left`, `up right`, `down`, `down left`, `down right` |
+| `palette` | `Apricot`, `Berry`, `Citrus`, `Glacier`, `Lagoon`, `Lilac`, `Mint`, `Orchid`, `Peach`, `Periwinkle`, `Seafoam`, `Sky`, `Sunrise`, `Violet` |
+| `pattern` | `rings`, `sunrise`, `waves`, `petals`, `ripple`, `halo`, `star`, `pebble`, `sparkle`, `clover`, `orbit`, `pinwheel`, `burst` |
+| `phase` | `0`, `1`, `2`, `3`, `4`, `5` |
+| `rays` | `7`, `8`, `9`, `10`, `11` |
+| `background` | Six-digit hex color including `#`, `transparent`, or `none` |
+| `outer` | Six-digit hex color including `#` |
+| `middle` | Six-digit hex color including `#` |
+| `core` | Six-digit hex color including `#` |
+| `surface` | `auto`, `ink`, `paper`, `white`, `transparent` |
+
+[Try Concentrix in the playground](/create) · [Browse all variants](/docs/variants)

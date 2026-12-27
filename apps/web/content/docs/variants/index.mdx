@@ -1,0 +1,38 @@
+---
+lastUpdated: "2026-12-27"
+title: Avatar variants
+description: Four distinct art styles, one deterministic API.
+---
+
+import { Avatar } from "@blobz/react";
+
+Pick the artwork with `variant`. Every style uses a stable name, and each has its own typed `options` for fine-grained customization. Leave the palette and options out to get the native, name-seeded appearance.
+
+<div className="not-prose my-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+  <a className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-sm" href="/docs/variants/blobz"><Avatar alt="" name="Janaki" variant="blobz" size={96} className="max-w-full object-contain" /><span>Blobz</span></a>
+  <a className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-sm" href="/docs/variants/concentrix"><Avatar alt="" name="Janaki" variant="concentrix" size={96} className="max-w-full object-contain" /><span>Concentrix</span></a>
+  <a className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-sm" href="/docs/variants/yarnz"><Avatar alt="" name="Janaki" variant="yarnz" size={96} className="max-w-full object-contain" /><span>Yarnz</span></a>
+  <a className="flex flex-col items-center gap-3 rounded-2xl bg-card p-4 text-sm" href="/docs/variants/orbes"><Avatar alt="" name="Janaki" variant="orbes" size={96} className="max-w-full object-contain" /><span>Orbes</span></a>
+</div>
+
+| Variant | Best suited for | Customize |
+| --- | --- | --- |
+| [Blobz](/docs/variants/blobz) | Expressive profile identities | Shapes, eyes, gaze, mouths, brows, position |
+| [Concentrix](/docs/variants/concentrix) | Geometric characters, teams, stickers | Patterns, bands, expressions, three-color presets |
+| [Yarnz](/docs/variants/yarnz) | Friendly communities, creative apps | Winding, curl, expression, thread colors |
+| [Orbes](/docs/variants/orbes) | Abstract identities, agents, projects | Lighting, grain, glow, shadow, four-color spectra |
+
+## One API
+
+```tsx
+import { Avatar } from "@blobz/react";
+
+<Avatar name="Janaki" variant="blobz" />
+<Avatar name="Janaki" variant="concentrix" options={{ pattern: "rings" }} />
+<Avatar name="Janaki" variant="yarnz" options={{ curl: "loop" }} />
+<Avatar name="Janaki" variant="orbes" options={{ lighting: "aurora" }} />
+```
+
+The same `name`, `variant`, `frame`, palette, and options always produce the same result for a given renderer version. Selecting a different variant changes the artwork, not the underlying user identity.
+
+[Read the customization guide](/docs/guide) or [try the playground](/create).

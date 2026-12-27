@@ -1,7 +1,11 @@
-import { Avatar } from "@blobz/react";
-import type { CSSProperties } from "react";
+"use client";
 
+import type { CSSProperties } from "react";
 import styles from "@/app/personalized-hero.module.css";
+import {
+	SiteAvatar as Avatar,
+	useSiteVariant,
+} from "@/components/site-variant";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
 
 interface Sticker {
@@ -186,6 +190,7 @@ function StickerOutline({
 }
 
 export function HeroStickerField() {
+	const { variant } = useSiteVariant();
 	return (
 		<>
 			<svg aria-hidden="true" className="pointer-events-none absolute size-0">
@@ -204,16 +209,22 @@ export function HeroStickerField() {
 						<div
 							className={styles.sticker}
 							data-mobile={sticker.mobile !== undefined}
+							data-variant={variant}
 							key={sticker.name}
 							style={stickerStyle(sticker)}
 						>
 							<Avatar
 								alt=""
 								className={styles.stickerAvatar}
-								frame="square"
+								frame={variant === "orbes" ? "circle" : "square"}
 								name={seed}
-								palette={["transparent", sticker.color]}
+								palette={
+									variant === "concentrix" || variant === "orbes"
+										? undefined
+										: ["transparent", sticker.color]
+								}
 								size="100%"
+								transparentBackground
 							/>
 							<span
 								className={`${styles.stickerName} max-w-[125%] truncate font-medium text-foreground text-xs`}

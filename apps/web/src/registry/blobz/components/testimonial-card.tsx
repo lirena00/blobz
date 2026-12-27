@@ -3,9 +3,9 @@ import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 import {
 	Avatar,
-	AvatarFallback,
 	AvatarImage,
 	type AvatarSource,
+	AvatarSourceFallback,
 } from "@/components/ui/avatar";
 
 const testimonialCardVariants = cva(
@@ -63,12 +63,7 @@ export function TestimonialCard({
 					}
 				>
 					<AvatarImage alt="" src={avatar.src} />
-					<AvatarFallback
-						alt=""
-						choices={avatar.choices}
-						name={avatar.name}
-						palette={avatar.palette}
-					/>
+					<AvatarSourceFallback alt="" source={avatar} />
 				</Avatar>
 			</div>
 			<div

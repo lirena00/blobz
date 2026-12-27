@@ -1,0 +1,36 @@
+---
+lastUpdated: "2026-12-27"
+title: Variant options
+description: Customize each style with URL-encoded semantic options.
+---
+
+Use the optional `options` query parameter to pin appearance traits. All other traits are generated from the supplied name.
+
+```ts
+url.searchParams.set("variant", "concentrix");
+url.searchParams.set("options", JSON.stringify({ pattern: "burst", rays: 9 }));
+```
+
+Option names and string values are case-sensitive. Use JSON numbers and booleans, not strings, for numeric and boolean values. Unknown or out-of-range options return `422` without consuming quota. The complete URL must remain within 4096 characters.
+
+The hosted API uses the same options as the local packages. Browse the complete reference, live previews, and palette catalogues:
+
+## Blobz
+
+[All Blobz options](/docs/variants/blobz#options-reference) — shapes, facial traits, expression and pose.
+
+## Concentrix
+
+[All Concentrix options](/docs/variants/concentrix#options-reference) — layered patterns, bands, rays, expressions and native palettes.
+
+## Yarnz
+
+[All Yarnz options](/docs/variants/yarnz#options-reference) — winding, curls, strands, expression and thread colors.
+
+## Orbes
+
+[All Orbes options](/docs/variants/orbes#options-reference) — lighting, shadow, glow, grain and gradient spectra.
+
+For Concentrix, Yarnz and Orbes, select a named preset with `options.palette`. An explicit top-level two-color `palette` takes priority over the named preset; individual color overrides can refine the result. Leave both off for native name-generated colors. Existing URLs that omit the variant keep the legacy Blobz palette.
+
+[See URL construction examples](/docs/api/quickstart).
