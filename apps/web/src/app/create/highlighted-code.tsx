@@ -11,8 +11,11 @@ import { Tab, Tabs, TabsList, TabsTrigger } from "fumadocs-ui/components/tabs";
 import { Code2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import segmented from "@/components/segmented-tabs.module.css";
-import { renderDefinition } from "@/lib/avatar-export";
-import type { AvatarBuilderValue } from "@/registry/blobz/avatar-builder";
+import {
+	type CreatorDefinition,
+	createComponentCode,
+	renderDefinition,
+} from "@/lib/avatar-export";
 
 const CodeBlock = dynamic(
 	() =>
@@ -39,21 +42,39 @@ const codeblock = {
 function AvatarSource({
 	definition,
 }: {
-	readonly definition: AvatarBuilderValue;
+	readonly definition: CreatorDefinition;
 }) {
 	const avatar = renderDefinition(definition);
 	return (
 		<Tabs
 			className="m-0 min-w-0 rounded-2xl border-0 bg-code-panel p-2"
-			defaultValue="json"
+			defaultValue="react"
 		>
 			<TabsList
 				aria-label="Code format"
-				className={`${segmented.list} mb-2 h-10 w-full max-w-64 bg-code [--tab-count:2]`}
+				className={`${segmented.list} mb-2 h-10 w-full bg-code [--tab-count:4]`}
 			>
-				<TabsTrigger value="json">JSON config</TabsTrigger>
-				<TabsTrigger value="svg">SVG source</TabsTrigger>
+				<TabsTrigger value="react">React</TabsTrigger>
+				<TabsTrigger value="shadcn">shadcn</TabsTrigger>
+				<TabsTrigger value="json">JSON</TabsTrigger>
+				<TabsTrigger value="svg">SVG</TabsTrigger>
 			</TabsList>
+			<Tab className="bg-code p-0 [&>figure:only-child]:m-0" value="react">
+				<CodeBlock
+					code={createComponentCode(definition, "react")}
+					codeblock={{ ...codeblock, title: "avatar.tsx" }}
+					lang="tsx"
+					options={{ theme: "github-dark" }}
+				/>
+			</Tab>
+			<Tab className="bg-code p-0 [&>figure:only-child]:m-0" value="shadcn">
+				<CodeBlock
+					code={createComponentCode(definition, "shadcn")}
+					codeblock={{ ...codeblock, title: "avatar.tsx" }}
+					lang="tsx"
+					options={{ theme: "github-dark" }}
+				/>
+			</Tab>
 			<Tab className="bg-code p-0 [&>figure:only-child]:m-0" value="json">
 				<CodeBlock
 					code={JSON.stringify(definition, null, 2)}
@@ -77,7 +98,7 @@ function AvatarSource({
 export function AvatarCode({
 	definition,
 }: {
-	readonly definition: AvatarBuilderValue;
+	readonly definition: CreatorDefinition;
 }) {
 	return (
 		<Dialog>

@@ -1,19 +1,93 @@
 import {
-	type AvatarDefinition,
-	type AvatarRenderResult,
+	type AvatarFrame,
+	type AvatarPalette,
+	type CreateAvatarOptions,
+	type CreateConcentrixAvatarOptions,
+	type CreateOrbesAvatarOptions,
+	type CreateYarnzAvatarOptions,
 	createAvatar,
-	createCustomAvatar,
+	type GeneratedAvatarResult,
 } from "@blobz/avatar-core";
 
-export const renderDefinition = (
-	definition: AvatarDefinition
-): AvatarRenderResult => {
-	if (definition.type === "generated") {
-		return createAvatar(definition);
-	}
+interface CreatorAppearance {
+	readonly frame: AvatarFrame;
+	readonly name: string;
+}
+export type VariantCreatorDefinition =
+	| (CreateConcentrixAvatarOptions & CreatorAppearance)
+	| (CreateOrbesAvatarOptions & CreatorAppearance)
+	| (CreateYarnzAvatarOptions &
+			CreatorAppearance & { readonly palette: AvatarPalette });
 
-	return createCustomAvatar(definition);
-};
+export type BlobzCreatorDefinition = Omit<CreateAvatarOptions, "choices"> &
+	CreatorAppearance & {
+		readonly variant: "blobz";
+	};
+
+export type CreatorDefinition =
+	| VariantCreatorDefinition
+	| BlobzCreatorDefinition;
+
+export const renderDefinition = (
+	definition: CreatorDefinition
+): GeneratedAvatarResult => createAvatar(definition);
+
+type ComponentCodeFormat = "react" | "shadcn";
+
+function serializeProp(
+	name: string,
+	value: unknown,
+	indentation: string
+): string {
+	return `${indentation}${name}={${JSON.stringify(value, null, 2).replaceAll("\n", `\n${indentation}`)}}`;
+}
+
+/** Copy the active configuration exactly, including seed, explicit palette and overrides. */
+export function createComponentCode(
+	definition: CreatorDefinition,
+	format: ComponentCodeFormat
+): string {
+	const shadcn = format === "shadcn";
+	const indentation = shadcn ? "        " : "      ";
+	const props = [
+		serializeProp("name", definition.name, indentation),
+		`${indentation}variant="${definition.variant}"`,
+	];
+	if (!shadcn) {
+		props.push(`${indentation}frame="${definition.frame}"`);
+	}
+	if (definition.palette !== undefined) {
+		props.push(serializeProp("palette", definition.palette, indentation));
+	}
+	if (definition.options !== undefined) {
+		props.push(serializeProp("options", definition.options, indentation));
+	}
+	const attributes = props.join("\n");
+	if (shadcn) {
+		return `// Install: npx shadcn@latest add https://blobz.lirena.in/r/avatar.json
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
+export function ProfileAvatar() {
+  return (
+    <Avatar frame="${definition.frame}">
+      <AvatarFallback
+${attributes}
+      />
+    </Avatar>
+  );
+}`;
+	}
+	return `// Install: npm install @blobz/react
+import { Avatar } from "@blobz/react";
+
+export function ProfileAvatar() {
+  return (
+    <Avatar
+${attributes}
+    />
+  );
+}`;
+}
 
 const PNG_SIZE = 1280;
 
