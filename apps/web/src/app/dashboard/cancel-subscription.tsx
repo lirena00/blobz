@@ -79,8 +79,8 @@ export default function CancelSubscription({
 	if (scheduled) {
 		return (
 			<p className="text-muted-foreground text-sm" role="status">
-				Cancellation scheduled. Your API access continues until {endLabel}; it
-				will not renew.
+				Cancellation scheduled. Your subscription ends at {endLabel}. The public
+				API will remain available.
 			</p>
 		);
 	}
@@ -103,8 +103,8 @@ export default function CancelSubscription({
 				<AlertDialogHeader>
 					<AlertDialogTitle>Cancel your subscription?</AlertDialogTitle>
 					<AlertDialogDescription>
-						Your subscription will not renew. Your image API will keep working
-						until {endLabel}, then access will stop.
+						Your subscription ends at {endLabel}. You can continue using the
+						public API.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>

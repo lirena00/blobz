@@ -58,8 +58,8 @@ export function SiteFooter() {
 					</span>{" "}
 					on a random friday
 				</p>
-				<Link className="hover:text-foreground" href="/login">
-					Sign in to hosted API
+				<Link className="hover:text-foreground" href="/docs/api">
+					Hosted API
 				</Link>
 			</div>
 		</footer>

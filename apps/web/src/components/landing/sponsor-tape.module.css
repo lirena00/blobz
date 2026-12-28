@@ -1,0 +1,126 @@
+.tape {
+	position: relative;
+	width: 100%;
+	margin: 1rem 0 2rem;
+	color: var(--foreground);
+	scroll-margin-top: 8rem;
+	background: var(--card);
+	border-block: 1px solid var(--border);
+}
+
+.link {
+	display: block;
+	overflow: hidden;
+}
+
+.compact {
+	position: relative;
+	width: 100%;
+	overflow: hidden;
+	background: var(--card);
+	border-radius: 1rem;
+}
+
+.link:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -5px;
+}
+
+.track,
+.row,
+.item {
+	display: flex;
+	align-items: center;
+	width: max-content;
+}
+
+.track {
+	animation: slide 36s linear infinite;
+}
+
+.item {
+	gap: 0.9rem;
+	padding: 0.85rem clamp(2rem, 5vw, 6rem);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	letter-spacing: -0.025em;
+	white-space: nowrap;
+}
+
+.track:not([data-variant="orbes"]) .item img {
+	filter: url("#blobz-sticker-outline");
+}
+
+.toggle {
+	position: absolute;
+	top: 50%;
+	right: max(4%, 1.75rem);
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	background: var(--accent);
+	border-radius: 50%;
+	transform: translateY(-50%);
+}
+
+.compact .item {
+	padding: 0.55rem 0.6rem;
+}
+
+.compact .track {
+	animation-duration: 16s;
+}
+
+.track[data-paused="true"],
+.link:focus-visible .track {
+	animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.link:hover .track {
+		animation-play-state: paused;
+	}
+
+	.toggle:hover {
+		background: var(--input);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.toggle {
+		transition:
+			background-color 150ms ease,
+			scale 160ms var(--ease-out);
+	}
+
+	.toggle:active {
+		scale: 0.92;
+	}
+}
+
+.compact .toggle {
+	right: 0.3rem;
+	width: 2rem;
+	height: 2rem;
+}
+
+.toggle:focus-visible {
+	outline-color: currentColor;
+}
+
+@keyframes slide {
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.track {
+		animation: none;
+	}
+
+	.toggle {
+		display: none;
+	}
+}

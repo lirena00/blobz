@@ -4,7 +4,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { AvatarCode } from "./highlighted-code";
 
-test("playground code dialog switches between React, shadcn, JSON and SVG", async () => {
+test("playground code dialog includes a public avatar URL", async () => {
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -45,6 +45,7 @@ test("playground code dialog switches between React, shadcn, JSON and SVG", asyn
 			"shadcn",
 			"JSON",
 			"SVG",
+			"URL",
 		]);
 		expect(tabs[0]?.getAttribute("aria-selected")).toBe("true");
 		await act(() =>

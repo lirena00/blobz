@@ -874,7 +874,7 @@ const drawApi = async (ctx: CanvasRenderingContext2D, board: Artboard) => {
 	);
 	drawCodeStrip(
 		ctx,
-		"GET /api/v1/avatars/{endpointId}",
+		"GET /api/v1/avatars?name=Janaki",
 		margin,
 		portrait ? h * 0.52 : h * 0.76,
 		portrait ? w - 2 * margin : w * 0.56,

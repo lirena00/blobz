@@ -175,15 +175,16 @@ it("rejects invalid JSON, non-object values, and unsafe or mismatched overrides"
 	}
 });
 
-it("dashboard embed URLs match the selected variant preview", () => {
+it("playground URLs match the selected variant preview", () => {
 	const name = "Janaki & friends";
 	for (const variant of AVATAR_VARIANTS) {
-		const url = createEmbedAvatarUrl("https://blobz.lirena.in", "endpoint", {
+		const url = createEmbedAvatarUrl("https://blobz.lirena.in", {
 			frame: "circle",
 			name,
 			size: 80,
 			variant,
 		});
+		expect(url.pathname).toBe("/api/v1/avatars");
 		expect(url.searchParams.get("variant")).toBe(variant);
 		expect(url.searchParams.has("palette")).toBe(false);
 		expect(url.searchParams.has("frame")).toBe(variant !== "orbes");
@@ -192,18 +193,14 @@ it("dashboard embed URLs match the selected variant preview", () => {
 			createAvatar({ frame: "circle", name, variant }).svg
 		);
 	}
-	const customUrl = createEmbedAvatarUrl(
-		"https://blobz.lirena.in",
-		"endpoint",
-		{
-			frame: "rounded",
-			name,
-			options: { pattern: "sparkle" },
-			palette: ["#eef9ff", "#38bdf8"],
-			size: 80,
-			variant: "concentrix",
-		}
-	);
+	const customUrl = createEmbedAvatarUrl("https://blobz.lirena.in", {
+		frame: "rounded",
+		name,
+		options: { pattern: "sparkle" },
+		palette: ["#eef9ff", "#38bdf8"],
+		size: 80,
+		variant: "concentrix",
+	});
 	expect(parseValid(customUrl.searchParams).palette).toEqual([
 		"#eef9ff",
 		"#38bdf8",

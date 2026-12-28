@@ -1,6 +1,6 @@
 {
   "title": "Hosted API",
-  "description": "Serve Blobz avatars from a stable browser image endpoint.",
+  "description": "Serve Blobz avatars from a free public image URL.",
   "icon": "api",
   "pages": [
     "quickstart",

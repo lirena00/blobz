@@ -1,16 +1,15 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ClickTrail } from "@/components/landing/click-trail";
 import { IdentitySurfaces } from "@/components/landing/identity-surfaces";
 import { LandingNameProvider } from "@/components/landing/landing-name";
 import { PersonalizedHero } from "@/components/landing/personalized-hero";
-import { Pricing } from "@/components/landing/pricing";
+import { SponsorTape } from "@/components/landing/sponsor-tape";
 import { WaysToUse } from "@/components/landing/ways-to-use";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteAvatar as Avatar } from "@/components/site-variant";
-import { SponsorCard } from "@/components/sponsor-card";
 import { DEMO_PEOPLE, getFirstName } from "@/lib/demo-people";
-import { SPONSOR_URL } from "@/lib/site";
 import footerAvatarStyles from "./footer-avatars.module.css";
 
 const HOME_TITLE = "Blobz | SVG Avatar Generator for React & shadcn";
@@ -46,9 +45,11 @@ const FOOTER_BLOBZ = [
 export default function Home() {
 	return (
 		<>
+			<ClickTrail />
 			<main className="overflow-clip">
 				<LandingNameProvider>
 					<PersonalizedHero />
+					<SponsorTape />
 					<WaysToUse />
 
 					<section
@@ -66,34 +67,28 @@ export default function Home() {
 					</section>
 				</LandingNameProvider>
 
-				<Pricing />
-
 				<section
-					aria-labelledby="sponsors-heading"
-					className="site-container grid scroll-mt-24 items-center gap-7 py-16 md:grid-cols-[1fr_22rem] md:gap-10 md:py-24"
-					id="sponsors"
+					aria-labelledby="sponsor-title"
+					className="site-container flex flex-wrap items-center justify-between gap-6 border-t pt-14 sm:pt-20"
 				>
-					<div>
-						<h2 className="section-title" id="sponsors-heading">
-							<a
-								className="rounded-sm transition-colors duration-150 hover:text-link"
-								href={SPONSOR_URL}
-								rel="noopener noreferrer"
-								target="_blank"
-							>
-								Help keep Blobz open source.
-							</a>
+					<div className="max-w-xl">
+						<h2 className="section-title" id="sponsor-title">
+							Put your company on the Blobz homepage.
 						</h2>
 						<p className="mt-3 text-muted-foreground text-sm leading-6">
-							Your support helps keep Blobz open, playful, and growing.
+							Your favicon links to your website, right above the headline.
+							Three sponsor spots are open.
 						</p>
 					</div>
-					<div className="w-full">
-						<SponsorCard />
-					</div>
+					<Link
+						className="site-action bg-primary text-primary-foreground hover:bg-primary/90"
+						href={{ pathname: "/sponsor" }}
+					>
+						Sponsor Blobz <ArrowRight aria-hidden="true" className="size-4" />
+					</Link>
 				</section>
 
-				<section className="site-container mb-16 rounded-3xl bg-card py-14 text-center sm:mb-24 sm:py-20">
+				<section className="site-container my-16 rounded-3xl bg-card py-14 text-center sm:my-24 sm:py-20">
 					<div className="px-4">
 						<div
 							aria-hidden="true"

@@ -1,38 +1,23 @@
 ---
-lastUpdated: "2026-12-27"
+lastUpdated: "2026-12-28"
 title: API quickstart
-description: Approve a website and embed a deterministic SVG avatar in three steps.
+description: Embed a free SVG avatar with a single public image URL.
 ---
 
-## 1. Activate an endpoint
+## Embed an avatar
 
-Subscribe to Plus or Pro. Blobz creates one active endpoint for the account after Dodo confirms the first successful payment. Checkout redirects alone do not grant access.
-
-Copy the endpoint URL from the [dashboard](/dashboard). Customers do not create API keys and do not need an Authorization header.
-
-## 2. Approve the website origin
-
-Add the exact origin that will embed the image:
-
-```text
-https://app.example.com
-```
-
-An origin is only the scheme, hostname, and optional port. Do not include a path, query, fragment, or wildcard. Production origins must use HTTPS. HTTP is accepted only for `localhost` and `127.0.0.1` during development.
-
-## 3. Add the image
+Use `https://blobz.lirena.in/api/v1/avatars` from any site or server. Set `name` to a public name or a stable ID. To copy the URL for a customized avatar, open the [playground](/create), select **Code**, then choose **URL**.
 
 ```html
 <img
-  src="https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID?name=Janaki&amp;variant=concentrix&amp;frame=rounded&amp;size=80"
-  crossorigin="anonymous"
+  src="https://blobz.lirena.in/api/v1/avatars?name=Janaki&amp;variant=concentrix&amp;size=80"
   width="80"
   height="80"
   alt="Janaki avatar"
 />
 ```
 
-`crossorigin="anonymous"` is required. It makes the cross-origin image request use CORS and send the page's `Origin` header. The server echoes an approved origin in `Access-Control-Allow-Origin`.
+A plain image tag works without `crossorigin`. For canvas access, use `crossorigin="anonymous"` before setting the image source. See [privacy and caching](/docs/api/origins-and-security).
 
 ## Query parameters
 
@@ -54,10 +39,10 @@ Unknown or repeated parameters, missing `name`, malformed colours, out-of-range 
 Change only the variant to select different artwork:
 
 ```text
-/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=blobz
-/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=concentrix
-/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=yarnz
-/api/v1/avatars/ENDPOINT_ID?name=Janaki&variant=orbes
+/api/v1/avatars?name=Janaki&variant=blobz
+/api/v1/avatars?name=Janaki&variant=concentrix
+/api/v1/avatars?name=Janaki&variant=yarnz
+/api/v1/avatars?name=Janaki&variant=orbes
 ```
 
 Leave out the palette to use the variant's built-in colours.
@@ -68,7 +53,7 @@ Use `URL` and `URLSearchParams` instead of string concatenation:
 
 ```ts
 const imageUrl = new URL(
-  "/api/v1/avatars/ENDPOINT_ID",
+  "/api/v1/avatars",
   "https://blobz.lirena.in",
 );
 

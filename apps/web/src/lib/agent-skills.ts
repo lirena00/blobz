@@ -16,7 +16,7 @@ export const AGENT_SKILLS = [
 		path: "/skills/blobz-shadcn/SKILL.md",
 	},
 	{
-		description: "Build image URLs, configure origins and diagnose API errors.",
+		description: "Build public image URLs and diagnose API errors.",
 		label: "Hosted API",
 		path: "/skills/blobz-api/SKILL.md",
 	},

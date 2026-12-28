@@ -11,7 +11,7 @@ bun install
 bun run dev:web
 ```
 
-The site starts at `http://localhost:3001`. The studio and documentation need no external services. Account, billing, and hosted API routes use the variables in `apps/web/.env.schema`; put local values in the ignored `apps/web/.env` file. After changing an env schema, run `bun run env:generate`.
+The site starts at `http://localhost:3001`. The studio, documentation and public avatar route need no external services. Account and billing routes use the variables in `apps/web/.env.schema`; put local values in the ignored `apps/web/.env` file. After changing an env schema, run `bun run env:generate`.
 
 For database work, use a Neon Postgres branch and apply the checked-in migrations. From `packages/db`, with the web env file available:
 
@@ -32,7 +32,7 @@ Use a direct connection for `DATABASE_MIGRATION_URL` when possible and a pooled 
 | Studio, docs, dashboard, or API routes | `apps/web/src/` |
 | Shared site components and styling | `packages/ui/src/` |
 | Database schema or migrations | `packages/db/` |
-| Google sign-in or sessions | `packages/auth/` |
+| Email sign-in or sessions | `packages/auth/` |
 
 The web app imports the libraries from the workspace. Keep rendering logic in `avatar-core` so React, the studio, and the hosted API produce the same avatar.
 

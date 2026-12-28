@@ -232,6 +232,16 @@
 		background: var(--secondary);
 	}
 
+	@media (prefers-reduced-motion: no-preference) {
+		.trigger svg:last-child {
+			transition: transform 180ms var(--ease-out);
+		}
+
+		.trigger:hover svg:last-child {
+			transform: rotate(-12deg);
+		}
+	}
+
 	.closeButton:hover,
 	.clearButton:hover {
 		color: var(--foreground);

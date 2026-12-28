@@ -1,5 +1,5 @@
 ---
-lastUpdated: "2026-12-27"
+lastUpdated: "2026-12-28"
 title: Variant options
 description: Customize each style with URL-encoded semantic options.
 ---
@@ -11,7 +11,7 @@ url.searchParams.set("variant", "concentrix");
 url.searchParams.set("options", JSON.stringify({ pattern: "burst", rays: 9 }));
 ```
 
-Option names and string values are case-sensitive. Use JSON numbers and booleans, not strings, for numeric and boolean values. Unknown or out-of-range options return `422` without consuming quota. The complete URL must remain within 4096 characters.
+Option names and string values are case-sensitive. Use JSON numbers and booleans, not strings, for numeric and boolean values. Unknown or out-of-range options return `422`. The complete URL must remain within 4096 characters.
 
 The hosted API uses the same options as the local packages. Browse the complete reference, live previews, and palette catalogues:
 

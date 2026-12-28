@@ -2,50 +2,28 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Blobz Hosted Avatar API",
-    "version": "1.1.0",
-    "description": "Render deterministic Blobz, Concentrix, Yarnz, and Orbes avatars through a browser-friendly SVG image endpoint. Each paid account receives one stable endpoint ID and approves up to five exact browser origins."
+    "version": "1.2.0",
+    "description": "Generate deterministic Blobz, Concentrix, Yarnz and Orbes SVGs from a free public URL. No account, API key or approved origin is required."
   },
   "tags": [
     {
       "name": "Avatars",
-      "description": "Deterministic SVG avatars for approved browser origins."
+      "description": "Public SVG avatars for any website or server."
     }
   ],
   "paths": {
-    "/api/v1/avatars/{endpointId}": {
+    "/api/v1/avatars": {
       "get": {
         "operationId": "render-avatar",
         "summary": "Render an avatar",
-        "description": "Returns a deterministic SVG avatar in the selected variant. Existing URLs without a variant retain the original Blobz default palette. Cross-origin browser requests must include an Origin header matching one of the account's approved origins. Requests from the Blobz deployment serving the docs are allowed automatically. Only successful responses consume the account-wide monthly allowance.",
+        "description": "Returns a deterministic SVG avatar. Only name is required. The API supports anonymous cross-origin requests. Blocked origins receive 403.",
         "tags": ["Avatars"],
         "parameters": [
-          {
-            "name": "endpointId",
-            "in": "path",
-            "required": true,
-            "description": "The stable public endpoint ID shown in the Blobz dashboard.",
-            "schema": {
-              "type": "string",
-              "maxLength": 100
-            },
-            "example": "YOUR_ENDPOINT_ID"
-          },
-          {
-            "name": "Origin",
-            "in": "header",
-            "required": false,
-            "description": "An exact approved HTTPS origin, or an approved localhost HTTP origin during development. Browsers set this for cross-origin images that use crossorigin=\"anonymous\". Same-origin requests from the Blobz deployment do not need to set it manually.",
-            "schema": {
-              "type": "string",
-              "format": "uri"
-            },
-            "example": "https://app.example.com"
-          },
           {
             "name": "name",
             "in": "query",
             "required": true,
-            "description": "A name, username, email, or opaque stable ID. Input is trimmed and must contain 1 to 256 characters.",
+            "description": "A public name, username or opaque stable ID. The trimmed value must contain 1 to 256 characters. Avoid private identifiers.",
             "schema": {
               "type": "string",
               "minLength": 1,
@@ -111,31 +89,19 @@
         ],
         "responses": {
           "200": {
-            "description": "SVG avatar. RateLimit headers describe the account-wide monthly quota.",
+            "description": "Public SVG avatar. No account or origin approval is needed.",
             "headers": {
               "Access-Control-Allow-Origin": {
-                "description": "The approved account origin or trusted platform origin echoed exactly.",
+                "description": "Allows any origin for anonymous requests.",
+                "schema": {
+                  "type": "string",
+                  "const": "*"
+                }
+              },
+              "Cache-Control": {
+                "description": "Traffic monitoring uses no-store. Without monitoring, successful SVGs can be cached for one hour in browsers and one day by shared caches.",
                 "schema": {
                   "type": "string"
-                }
-              },
-              "RateLimit-Limit": {
-                "description": "The monthly account allowance.",
-                "schema": {
-                  "type": "integer"
-                }
-              },
-              "RateLimit-Remaining": {
-                "description": "Successful requests remaining in the current usage window.",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              },
-              "RateLimit-Reset": {
-                "description": "Unix timestamp, in seconds, when the current usage window resets.",
-                "schema": {
-                  "type": "integer"
                 }
               }
             },
@@ -149,39 +115,15 @@
             }
           },
           "403": {
-            "description": "The Origin header is missing from a non-platform request or unapproved, or the subscription is inactive.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                },
-                "examples": {
-                  "originRequired": {
-                    "value": {
-                      "code": "origin_required",
-                      "error": "Use an image with crossorigin from an approved origin."
-                    }
-                  },
-                  "originForbidden": {
-                    "value": {
-                      "code": "origin_forbidden",
-                      "error": "This origin is not approved for this account."
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The endpoint ID does not exist or has been revoked.",
+            "description": "The requesting site has been blocked.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "code": "endpoint_not_found",
-                  "error": "Image endpoint not found."
+                  "code": "origin_blocked",
+                  "error": "Requests from this origin are blocked."
                 }
               }
             }
@@ -215,7 +157,7 @@
             }
           },
           "429": {
-            "description": "The monthly quota or the 10,000 requests/minute account burst limit was reached. Retry-After is expressed in seconds.",
+            "description": "Burst limit reached. Each server instance accepts up to 300 requests per IP and 3,000 total per 60 seconds. Retry-After is in seconds.",
             "headers": {
               "Retry-After": {
                 "description": "Seconds until the request can be retried.",
@@ -230,19 +172,32 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 },
-                "examples": {
-                  "monthlyQuota": {
-                    "value": {
-                      "code": "monthly_quota_exceeded",
-                      "error": "Monthly request quota reached."
-                    }
-                  },
-                  "burstLimit": {
-                    "value": {
-                      "code": "burst_limit_exceeded",
-                      "error": "Too many requests this minute."
-                    }
-                  }
+                "example": {
+                  "code": "burst_limit_exceeded",
+                  "error": "Too many requests. Try again shortly."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Traffic checks are busy or temporarily unavailable. Retry-After is expressed in seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the request can be retried.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "unavailable",
+                  "error": "Traffic checks are temporarily unavailable."
                 }
               }
             }

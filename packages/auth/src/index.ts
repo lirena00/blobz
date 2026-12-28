@@ -15,14 +15,20 @@ import DodoPayments from "dodopayments";
 export interface AuthConfig {
 	BETTER_AUTH_SECRET: string;
 	BETTER_AUTH_URL: string;
+	BLOBZ_ADMIN_ID?: string;
 	DODO_PAYMENTS_API_KEY?: string;
 	DODO_PAYMENTS_ENVIRONMENT?: "test_mode" | "live_mode";
 	DODO_PAYMENTS_WEBHOOK_SECRET?: string;
-	GOOGLE_CLIENT_ID: string;
-	GOOGLE_CLIENT_SECRET: string;
 }
 
 const schema = { account, authRelations, session, user, verification };
+
+export function isAdmin(
+	env: Pick<AuthConfig, "BLOBZ_ADMIN_ID">,
+	identity: { id: string; emailVerified: boolean }
+): boolean {
+	return identity.emailVerified && identity.id === env.BLOBZ_ADMIN_ID;
+}
 
 export function createDodoClient(env: AuthConfig): DodoPayments | null {
 	if (!(env.DODO_PAYMENTS_API_KEY && env.DODO_PAYMENTS_WEBHOOK_SECRET)) {
@@ -47,6 +53,11 @@ export function createAuth(
 			provider: "pg",
 			schema,
 		}),
+		emailAndPassword: {
+			disableSignUp: true,
+			enabled: true,
+			requireEmailVerification: true,
+		},
 		plugins: [
 			...(dodoClient && env.DODO_PAYMENTS_WEBHOOK_SECRET
 				? [
@@ -63,13 +74,8 @@ export function createAuth(
 				: []),
 			nextCookies(),
 		],
+		rateLimit: { enabled: true },
 		secret: env.BETTER_AUTH_SECRET,
-		socialProviders: {
-			google: {
-				clientId: env.GOOGLE_CLIENT_ID,
-				clientSecret: env.GOOGLE_CLIENT_SECRET,
-			},
-		},
 		trustedOrigins: [env.BETTER_AUTH_URL],
 	});
 }

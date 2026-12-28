@@ -1,36 +1,20 @@
 ---
-lastUpdated: "2026-12-27"
+lastUpdated: "2026-12-28"
 title: Hosted Avatar API
-description: A stable public SVG image endpoint for approved browser origins.
+description: Generate a deterministic SVG avatar from a public image URL.
 ---
 
-The hosted API exposes one active image endpoint per paid account:
-
-```text
-GET /api/v1/avatars/ENDPOINT_ID
-```
-
-It is designed for direct browser embedding, not Bearer-token API calls. The endpoint ID is provisioned after the first verified successful payment and appears in the [dashboard](/dashboard).
+Use a single public URL to generate an avatar. The API is free and requires no account, API key, website approval or subscription.
 
 ```html
 <img
-  src="https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID?name=Janaki&amp;variant=concentrix&amp;frame=rounded&amp;size=80"
-  crossorigin="anonymous"
+  src="https://blobz.lirena.in/api/v1/avatars?name=Janaki&amp;variant=concentrix&amp;size=80"
   width="80"
   height="80"
   alt="Janaki avatar"
 />
 ```
 
-## Contract at a glance
+The only required parameter is `name`. Use an opaque, stable ID for private profiles. Choose `blobz`, `concentrix`, `yarnz` or `orbes` with `variant`. The same renderer powers the local packages and the hosted API.
 
-- `name` is required; `variant`, `frame`, `palette`, `options`, and `size` are optional.
-- Select `blobz`, `concentrix`, `yarnz`, or `orbes` using the same endpoint URL. Existing embeds without a variant retain the original default palette.
-- The same inputs use the same renderer and defaults as `@blobz/react`.
-- Cross-origin browsers must send an `Origin` matching one of the account's approved origins. The Blobz deployment serving the docs is trusted for its same-origin playground.
-- An account can approve five exact origins total.
-- Successful responses count toward the account's monthly allowance.
-- Rejected requests do not consume the monthly allowance.
-- Every response is uncached with `Cache-Control: no-store`, so every network request reaches quota enforcement.
-
-Explore [variant options](/docs/api/variant-options). Continue with the [quickstart](/docs/api/quickstart), then review [origin security](/docs/api/origins-and-security) and [limits and errors](/docs/api/limits-and-errors). The [generated endpoint reference](/docs/api/reference/render-avatar) is sourced from the checked-in OpenAPI schema.
+[Playground](/create) · [Quickstart](/docs/api/quickstart) · [Variant options](/docs/api/variant-options) · [Privacy and caching](/docs/api/origins-and-security) · [Limits and errors](/docs/api/limits-and-errors) · [API reference](/docs/api/reference/render-avatar)

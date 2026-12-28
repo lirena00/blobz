@@ -1,5 +1,5 @@
 ---
-lastUpdated: "2026-12-27"
+lastUpdated: "2026-12-28"
 title: Migrate from DiceBear
 description: Replace a DiceBear image URL or local SVG generator with a Blobz avatar while keeping a stable seed.
 ---
@@ -59,16 +59,16 @@ If the caller expects an image source, use `data:image/svg+xml;charset=utf-8,` f
 
 ## Keep a hosted image URL
 
-Choose the [hosted API](/docs/api/quickstart) for browser embeds. It requires a paid endpoint and an approved origin. Copy the endpoint ID from your dashboard and let `URLSearchParams` handle encoding.
+Choose the [hosted API](/docs/api/quickstart) for browser embeds. Use the public URL and let `URLSearchParams` handle encoding.
 
 ```tsx
-const url = new URL("https://blobz.lirena.in/api/v1/avatars/ENDPOINT_ID");
+const url = new URL("https://blobz.lirena.in/api/v1/avatars");
 url.searchParams.set("name", user.id);
 url.searchParams.set("variant", "concentrix");
 url.searchParams.set("frame", "circle");
 url.searchParams.set("size", "48");
 
-<img src={url.href} crossOrigin="anonymous" width={48} height={48} alt={user.name} />
+<img src={url.href} width={48} height={48} alt={user.name} />
 ```
 
 For server-side exports or clients that cannot send an approved browser origin, use the local renderer. Test old and new profiles before removing any unused DiceBear packages.

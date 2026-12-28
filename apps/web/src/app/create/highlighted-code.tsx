@@ -12,10 +12,16 @@ import { Code2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import segmented from "@/components/segmented-tabs.module.css";
 import {
+	MAX_AVATAR_URL_LENGTH,
+	parseEmbedAvatarQuery,
+} from "@/lib/avatar-embed";
+import { createEmbedAvatarUrl } from "@/lib/avatar-embed-url";
+import {
 	type CreatorDefinition,
 	createComponentCode,
 	renderDefinition,
 } from "@/lib/avatar-export";
+import { SITE_URL } from "@/lib/site";
 
 const CodeBlock = dynamic(
 	() =>
@@ -45,6 +51,13 @@ function AvatarSource({
 	readonly definition: CreatorDefinition;
 }) {
 	const avatar = renderDefinition(definition);
+	const imageUrl = createEmbedAvatarUrl(SITE_URL.origin, {
+		...definition,
+		size: 80,
+	});
+	const canEmbed =
+		imageUrl.href.length <= MAX_AVATAR_URL_LENGTH &&
+		parseEmbedAvatarQuery(imageUrl.searchParams) !== null;
 	return (
 		<Tabs
 			className="m-0 min-w-0 rounded-2xl border-0 bg-code-panel p-2"
@@ -52,12 +65,13 @@ function AvatarSource({
 		>
 			<TabsList
 				aria-label="Code format"
-				className={`${segmented.list} mb-2 h-10 w-full bg-code [--tab-count:4]`}
+				className={`${segmented.list} mb-2 h-10 w-full bg-code [--tab-count:5] max-sm:[&>button]:text-xs`}
 			>
 				<TabsTrigger value="react">React</TabsTrigger>
 				<TabsTrigger value="shadcn">shadcn</TabsTrigger>
 				<TabsTrigger value="json">JSON</TabsTrigger>
 				<TabsTrigger value="svg">SVG</TabsTrigger>
+				<TabsTrigger value="url">URL</TabsTrigger>
 			</TabsList>
 			<Tab className="bg-code p-0 [&>figure:only-child]:m-0" value="react">
 				<CodeBlock
@@ -90,6 +104,26 @@ function AvatarSource({
 					lang="xml"
 					options={{ theme: "github-dark" }}
 				/>
+			</Tab>
+			<Tab className="bg-code p-0" value="url">
+				{canEmbed ? (
+					<>
+						<CodeBlock
+							code={imageUrl.href}
+							codeblock={{ ...codeblock, title: "Public avatar URL" }}
+							lang="text"
+							options={{ theme: "github-dark" }}
+						/>
+						<p className="px-4 py-3 text-muted-foreground text-sm">
+							The seed is visible in the URL. Use a public name or an opaque ID.
+						</p>
+					</>
+				) : (
+					<p className="p-4 text-muted-foreground text-sm">
+						Use a name of 1–256 characters and keep the full URL within 4,096
+						characters.
+					</p>
+				)}
 			</Tab>
 		</Tabs>
 	);

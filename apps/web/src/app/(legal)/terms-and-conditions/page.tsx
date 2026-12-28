@@ -26,9 +26,9 @@ export default function TermsAndConditionsPage() {
 			<LegalSection id="service" title="The service">
 				<p>
 					Blobz creates deterministic avatars from a seed you provide. The free
-					toolkit runs in your app. The hosted API provides image URLs under a
-					paid subscription. By using the website or hosted service, you agree
-					to these terms and the linked policies.
+					toolkit runs in your app. The hosted API provides free public image
+					URLs. By using the website or hosted service, you agree to these terms
+					and the linked policies.
 				</p>
 			</LegalSection>
 			<LegalSection id="accounts" title="Accounts and acceptable use">
@@ -36,8 +36,8 @@ export default function TermsAndConditionsPage() {
 					Keep your account credentials secure and provide accurate account
 					information. You are responsible for activity through your account and
 					for the seeds you place in hosted API URLs. Do not use Blobz to break
-					the law, interfere with the service, bypass usage limits or origin
-					restrictions, or harm other users.
+					the law, interfere with the service, bypass abuse protection, or harm
+					other users.
 				</p>
 				<p>
 					Hosted image URLs are public. Do not put sensitive personal data in a
@@ -46,18 +46,16 @@ export default function TermsAndConditionsPage() {
 			</LegalSection>
 			<LegalSection id="subscriptions" title="Paid subscriptions">
 				<p>
-					The checkout page shows the plan price and billing period before you
-					pay. Paid API access begins after payment is confirmed. Each plan has
-					an account-wide request allowance and an approved-origin limit shown
-					on the pricing page. Requests over the allowance are not charged as
-					overages; service may be limited until the allowance resets.
+					The hosted API is available without a subscription. The service may
+					temporarily limit requests during traffic bursts or block origins
+					associated with abuse. Optional supporter plans are separate from API
+					access.
 				</p>
 				<p>
-					Subscriptions renew for the selected billing period unless you cancel
-					renewal in the dashboard. After cancellation, access continues through
-					the current paid period and then ends. See our{" "}
-					<Link href={{ pathname: "/refund-policy" }}>refund policy</Link> for
-					the no-refund terms and legally required exceptions.
+					You can cancel renewal of an existing API subscription in the
+					dashboard. The public API remains available after cancellation. See
+					our <Link href={{ pathname: "/refund-policy" }}>refund policy</Link>{" "}
+					for the no-refund terms and legally required exceptions.
 				</p>
 			</LegalSection>
 			<LegalSection id="content" title="Your inputs and the toolkit">

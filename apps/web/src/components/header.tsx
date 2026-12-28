@@ -17,9 +17,8 @@ export interface NavItem {
 const NAV_ITEMS = [
 	{ href: { pathname: "/" }, label: "Home" },
 	{ href: { pathname: "/create" }, label: "Playground" },
-	{ href: { hash: "api", pathname: "/" }, label: "Pricing" },
 	{ href: { pathname: "/docs" }, label: "Docs" },
-	{ href: { hash: "sponsors", pathname: "/" }, label: "Sponsor" },
+	{ href: { pathname: "/sponsor" }, label: "Sponsor" },
 ] as const satisfies readonly NavItem[];
 
 export default function Header({
@@ -66,7 +65,11 @@ export default function Header({
 				))}
 			</nav>
 			<div className="pointer-events-auto flex items-center justify-end gap-2">
-				{githubLink}
+				{activePath === "/admin" ? (
+					<div className="hidden min-[380px]:block">{githubLink}</div>
+				) : (
+					githubLink
+				)}
 				<UserMenu />
 				<Link
 					className="site-action hidden whitespace-nowrap bg-secondary hover:bg-accent sm:inline-flex lg:max-xl:px-3 lg:max-xl:text-xs"

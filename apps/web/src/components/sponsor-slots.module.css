@@ -1,0 +1,37 @@
+@media (prefers-reduced-motion: no-preference) {
+	.slot,
+	.link {
+		transition:
+			color 150ms ease,
+			background-color 150ms ease,
+			border-color 150ms ease,
+			transform 160ms var(--ease-out);
+	}
+
+	.slot :is(img, svg),
+	.link svg {
+		transition: transform 180ms var(--ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.slot:hover img {
+			transform: rotate(-8deg) scale(1.1);
+		}
+
+		.slot:hover svg {
+			transform: rotate(90deg) scale(1.15);
+		}
+
+		.link:hover svg {
+			transform: translateX(3px);
+		}
+	}
+
+	.slot:active {
+		transform: scale(0.92);
+	}
+
+	.link:active {
+		transform: scale(0.97);
+	}
+}

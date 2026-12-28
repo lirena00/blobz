@@ -42,6 +42,22 @@
 	}
 }
 
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (
+		pointer: fine
+	) {
+	.actions svg {
+		transition: transform 180ms var(--ease-out);
+	}
+
+	.actions a:first-child:hover svg {
+		transform: translateX(3px);
+	}
+
+	.actions a:last-child:hover svg {
+		transform: rotate(-8deg);
+	}
+}
+
 @media (hover: none) {
 	.sticker:active .stickerName {
 		opacity: 1;
@@ -88,6 +104,36 @@
 	.sticker {
 		top: calc(var(--mobile-y) * 0.5 + 7.5%);
 		width: min(15vw, 4.5rem);
+	}
+}
+
+@media (max-width: 639px) and (max-height: 760px) {
+	.hero {
+		padding-top: 10rem;
+	}
+
+	.sponsorRow {
+		margin-bottom: 0.75rem;
+	}
+
+	.description {
+		margin-top: 0.75rem;
+		line-height: 1.25rem;
+	}
+
+	.actions,
+	.install {
+		margin-top: 1.25rem;
+	}
+}
+
+@media (max-width: 639px) and (max-height: 655px) {
+	.hero {
+		padding-top: 9rem;
+	}
+
+	.install {
+		margin-top: 1rem;
 	}
 }
 

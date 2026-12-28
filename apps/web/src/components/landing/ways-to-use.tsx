@@ -33,8 +33,7 @@ const shadcnExample = (variant: AvatarVariant) => `import {
 </Avatar>`;
 
 const apiExample = (variant: AvatarVariant) => `<img
-  src="https://blobz.lirena.in/api/v1/avatars/YOUR_ENDPOINT_ID?name=user_123&amp;variant=${variant}&amp;size=48"
-  crossorigin="anonymous"
+  src="https://blobz.lirena.in/api/v1/avatars?name=user_123&amp;variant=${variant}&amp;size=48"
   width="48"
   height="48"
   alt="User avatar"
@@ -216,11 +215,11 @@ export function WaysToUse() {
 				>
 					<div className="text-muted-foreground text-sm leading-6">
 						<p className="mb-2 font-medium text-foreground">
-							Paid hosted API Â· Any stack
+							Free hosted API Â· Any stack
 						</p>
 						<p>
-							Activate a plan, approve your website origin, then copy your
-							endpoint ID from the dashboard.
+							Use the image URL directly. No account, API key or site approval
+							needed.
 						</p>
 					</div>
 					<SiteVariantContent
@@ -254,7 +253,12 @@ export function WaysToUse() {
 						}
 					/>
 					<div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-xs leading-5">
-						<p>Replace YOUR_ENDPOINT_ID with your active endpoint ID.</p>
+						<Link
+							className="font-medium text-link hover:underline"
+							href="/create"
+						>
+							Copy a URL in the playground
+						</Link>
 						<Link
 							className="inline-flex min-h-10 items-center gap-1 font-medium text-link hover:underline [&_svg]:size-4"
 							href="/docs/api/quickstart"

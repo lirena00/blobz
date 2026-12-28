@@ -1,13 +1,13 @@
+import { apiEntitlement } from "@blobz/db/schema/api";
+import { getSessionCookie } from "better-auth/cookies";
+import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ENV } from "../../env.server";
-import { getDashboardState } from "../../lib/api-platform";
 import { auth, db } from "../../services";
-import Dashboard from "./dashboard";
+import CancelSubscription from "./cancel-subscription";
 
-const description =
-	"Manage Blobz hosted API usage, approved origins, plan details, and billing.";
+const description = "Manage an existing subscription.";
 
 export const metadata: Metadata = {
 	alternates: { canonical: "/dashboard" },
@@ -15,73 +15,44 @@ export const metadata: Metadata = {
 	openGraph: {
 		description,
 		siteName: "Blobz",
-		title: "Blobz dashboard",
+		title: "Manage subscription",
 		type: "website",
 		url: "/dashboard",
 	},
 	robots: { follow: false, index: false },
-	title: "Blobz dashboard",
+	title: "Manage subscription",
 	twitter: {
 		card: "summary_large_image",
 		description,
-		title: "Blobz dashboard",
+		title: "Manage subscription",
 	},
 };
 
-export default async function DashboardPage({
-	searchParams,
-}: {
-	searchParams: Promise<{ billing?: string; checkout?: string }>;
-}) {
-	const { billing, checkout } = await searchParams;
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
-
+export default async function DashboardPage() {
+	const requestHeaders = await headers();
+	const session = getSessionCookie(requestHeaders)
+		? await auth.api.getSession({ headers: requestHeaders })
+		: null;
 	if (!session?.user) {
-		redirect(billing === "monthly" ? "/login?billing=monthly" : "/login");
+		redirect("/login");
 	}
-
-	const state = await getDashboardState(db, session.user.id);
-	const { entitlement } = state;
+	const [subscription] = await db
+		.select()
+		.from(apiEntitlement)
+		.where(eq(apiEntitlement.userId, session.user.id));
+	if (subscription?.status !== "active" || !subscription.subscriptionId) {
+		redirect("/create");
+	}
 	return (
-		<Dashboard
-			apiBaseUrl={ENV.BETTER_AUTH_URL}
-			billingConfigured={Boolean(
-				ENV.DODO_PAYMENTS_API_KEY &&
-					ENV.DODO_PAYMENTS_WEBHOOK_SECRET &&
-					ENV.DODO_PRODUCT_PLUS_MONTHLY &&
-					ENV.DODO_PRODUCT_PLUS_YEARLY &&
-					ENV.DODO_PRODUCT_PRO_MONTHLY &&
-					ENV.DODO_PRODUCT_PRO_YEARLY &&
-					new Set([
-						ENV.DODO_PRODUCT_PLUS_MONTHLY,
-						ENV.DODO_PRODUCT_PLUS_YEARLY,
-						ENV.DODO_PRODUCT_PRO_MONTHLY,
-						ENV.DODO_PRODUCT_PRO_YEARLY,
-					]).size === 4
-			)}
-			checkoutReturned={checkout === "return"}
-			endpoint={state.endpoint}
-			entitlement={
-				entitlement
-					? {
-							cadence: entitlement.cadence === "yearly" ? "yearly" : "monthly",
-							cancelAtPeriodEnd: entitlement.cancelAtPeriodEnd,
-							periodEnd: entitlement.periodEnd?.toISOString() ?? null,
-							periodStart: entitlement.periodStart?.toISOString() ?? null,
-							plan: entitlement.plan,
-							status: entitlement.status,
-							subscriptionId: entitlement.subscriptionId,
-						}
-					: null
-			}
-			initialBillingCadence={billing === "monthly" ? "monthly" : "yearly"}
-			origins={state.origins}
-			recentDays={state.recentDays}
-			usage={state.usage}
-			usageWindowEnd={state.usageWindow?.end.toISOString() ?? null}
-			userName={session.user.name}
-		/>
+		<main className="site-container max-w-2xl pt-32 pb-24">
+			<h1 className="section-title">Manage subscription</h1>
+			<p className="my-5 text-muted-foreground text-sm">
+				You can stop renewal and continue using the public API.
+			</p>
+			<CancelSubscription
+				cancelAtPeriodEnd={subscription.cancelAtPeriodEnd}
+				periodEnd={subscription.periodEnd?.toISOString() ?? null}
+			/>
+		</main>
 	);
 }

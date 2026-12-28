@@ -151,7 +151,7 @@ function stickerStyle(sticker: Sticker): CSSProperties {
 	} as CSSProperties;
 }
 
-function StickerOutline({
+export function StickerOutline({
 	id,
 	radius,
 }: {

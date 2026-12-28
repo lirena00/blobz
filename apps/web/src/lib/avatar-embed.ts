@@ -8,6 +8,8 @@ import {
 } from "@blobz/avatar-core";
 import { z } from "zod";
 
+export const MAX_AVATAR_URL_LENGTH = 4096;
+
 const HEX_COLOR = z
 	.string()
 	.regex(/^#?[0-9a-fA-F]{6}$/)

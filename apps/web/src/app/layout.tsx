@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { Caveat, Geist_Mono, Inter } from "next/font/google";
 import Script from "next/script";
 
 import "../index.css";
@@ -10,6 +10,12 @@ import Providers from "@/components/providers";
 import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const handwriting = Caveat({
+	preload: false,
+	subsets: ["latin"],
+	variable: "--font-handwriting",
+	weight: "600",
+});
 
 const geistMono = Geist_Mono({
 	subsets: ["latin"],
@@ -73,7 +79,9 @@ export default function RootLayout({
 			style={{ colorScheme: "dark" }}
 			suppressHydrationWarning
 		>
-			<body className={cn(geistMono.variable, "antialiased")}>
+			<body
+				className={cn(geistMono.variable, handwriting.variable, "antialiased")}
+			>
 				<a
 					className="fixed -top-16 left-4 z-[60] rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground text-sm focus:top-4 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
 					href="#main-content"

@@ -6,13 +6,11 @@ import {
 	DropdownMenuContent,
 	DropdownMenuGroup,
 	DropdownMenuItem,
-	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@blobz/ui/components/dropdown-menu";
 import { Menu } from "lucide-react";
 import Link from "next/link";
 
-import { authClient } from "@/lib/auth-client";
 import { GITHUB_REPOSITORY_URL } from "@/lib/site";
 import type { NavItem } from "./header";
 
@@ -21,8 +19,6 @@ export function HeaderMobileMenu({
 }: {
 	readonly items: readonly NavItem[];
 }) {
-	const { data: session } = authClient.useSession();
-
 	return (
 		<div className="lg:hidden">
 			<DropdownMenu>
@@ -62,12 +58,6 @@ export function HeaderMobileMenu({
 						</DropdownMenuItem>
 						<DropdownMenuItem
 							className="min-h-11"
-							render={<Link href="/docs/api" />}
-						>
-							Hosted API
-						</DropdownMenuItem>
-						<DropdownMenuItem
-							className="min-h-11"
 							render={
 								<a
 									href={GITHUB_REPOSITORY_URL}
@@ -77,15 +67,6 @@ export function HeaderMobileMenu({
 							}
 						>
 							GitHub
-						</DropdownMenuItem>
-					</DropdownMenuGroup>
-					<DropdownMenuSeparator />
-					<DropdownMenuGroup>
-						<DropdownMenuItem
-							className="min-h-11"
-							render={<Link href={session ? "/dashboard" : "/login"} />}
-						>
-							{session ? "API dashboard" : "Sign in"}
 						</DropdownMenuItem>
 					</DropdownMenuGroup>
 				</DropdownMenuContent>

@@ -16,7 +16,7 @@ const SECTIONS = [
 export default function RefundPolicyPage() {
 	return (
 		<LegalPage
-			intro="Paid hosted API subscriptions are non-refundable. You can stop the next renewal at any time from your dashboard."
+			intro="Existing paid hosted API subscriptions are non-refundable. You can stop the next renewal at any time from your dashboard."
 			sections={SECTIONS}
 			title="Refund policy"
 		>
@@ -32,8 +32,8 @@ export default function RefundPolicyPage() {
 				<p>
 					You can cancel your subscription from the{" "}
 					<Link href="/dashboard">dashboard</Link>. Cancellation stops the next
-					renewal; your paid API access continues until the end of the current
-					billing period. It does not refund that period.
+					renewal. The public API remains available. Cancellation does not
+					refund the current billing period.
 				</p>
 			</LegalSection>
 			<LegalSection id="billing-issues" title="Billing issues and legal rights">

@@ -7,14 +7,14 @@ Submit Blobz under **Registries**, as defined in the list's [contribution rules]
 Insert this row alphabetically. The list's workflow adds the date; omit the date column when submitting.
 
 ```md
-| blobz | Free, MIT-licensed shadcn/ui registry for generated avatars and identity blocks; optional paid hosted image API. | [Link](https://blobz.lirena.in/docs/components) |
+| blobz | Free, MIT-licensed shadcn/ui registry for generated avatars and identity blocks; optional free hosted image API. | [Link](https://blobz.lirena.in/docs/components) |
 ```
 
 ## Maintainer reply
 
 Thanks for pointing out the missing connection in the README. The submitted resource is Blobz's shadcn registry: `@blobz` is included in [shadcn's public registry index](https://ui.shadcn.com/r/registries.json), and the [published Avatar registry item](https://blobz.lirena.in/r/avatar.json) can be installed with `npx shadcn@latest add @blobz/avatar`.
 
-These components are distributed as editable source for shadcn projects and render avatars locally. The registry components and underlying avatar libraries are free and MIT-licensed, with no account or subscription required. Blobz also offers an optional paid hosted image API, which the registry components do not depend on.
+These components are distributed as editable source for shadcn projects and render avatars locally. The registry components and underlying avatar libraries are free and MIT-licensed, with no account or subscription required. Blobz also offers an optional free hosted image API, which the registry components do not depend on.
 
 I propose placing the entry under **Registries**, with the paid API disclosed in the description above.
 
