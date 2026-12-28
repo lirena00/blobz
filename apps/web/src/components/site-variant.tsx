@@ -164,7 +164,9 @@ export function SiteVariantProvider({
 					{children}
 				</AvatarArtVariantProvider>
 			</div>
-			{isCreator ? null : <VariantSwitcher floating />}
+			{isCreator || pathname === "/sponsor" || pathname === "/admin" ? null : (
+				<VariantSwitcher floating />
+			)}
 		</VariantContext.Provider>
 	);
 }

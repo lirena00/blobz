@@ -66,7 +66,11 @@ export default function Header({
 				))}
 			</nav>
 			<div className="pointer-events-auto flex items-center justify-end gap-2">
-				{githubLink}
+				{activePath === "/admin" ? (
+					<div className="hidden min-[380px]:block">{githubLink}</div>
+				) : (
+					githubLink
+				)}
 				<UserMenu />
 				<Link
 					className="site-action hidden whitespace-nowrap bg-secondary hover:bg-accent sm:inline-flex lg:max-xl:px-3 lg:max-xl:text-xs"

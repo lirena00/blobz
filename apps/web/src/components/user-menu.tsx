@@ -77,9 +77,9 @@ export default function UserMenu() {
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
-					<DropdownMenuItem render={<Link href="/dashboard" />}>
+					<DropdownMenuItem render={<Link href={{ pathname: "/admin" }} />}>
 						<LayoutDashboard />
-						API dashboard
+						API traffic
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />

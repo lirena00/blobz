@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-const description =
-	"Sign in to manage the Blobz hosted avatar API, approved origins, usage, and billing.";
+const description = "Sign in to manage Blobz API traffic.";
 
 export const metadata: Metadata = {
 	alternates: { canonical: "/login" },
