@@ -1,82 +1,81 @@
+import { isIP } from "node:net";
 import {
-	type AvatarRequestOrigin,
-	type consumeEmbeddedAvatarRequest,
-	resolveAvatarRequestOrigin,
-} from "./api-platform";
-import { parseEmbedAvatarQuery, renderEmbeddedAvatar } from "./avatar-embed";
+	MAX_AVATAR_URL_LENGTH,
+	parseEmbedAvatarQuery,
+	renderEmbeddedAvatar,
+} from "./avatar-embed";
 
-const MAX_REQUEST_URL_LENGTH = 4096;
-const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
+const WINDOW_MS = 60_000;
+const REQUESTS_PER_IP = 300;
+const REQUESTS_PER_INSTANCE = 3000;
 
-interface RouteContext {
-	params: Promise<{ id: string }>;
+const errorHeaders = {
+	"Access-Control-Allow-Origin": "*",
+	"Access-Control-Expose-Headers": "Retry-After",
+	"Cache-Control": "no-store",
+} as const;
+
+// Count only requests reaching this instance. Cache hits never need a render.
+export function createAvatarRateLimiter() {
+	const counts = new Map<string, number>();
+	let windowEnd = 0;
+	let total = 0;
+
+	return (request: Request, now = Date.now()): number => {
+		if (now >= windowEnd) {
+			windowEnd = now + WINDOW_MS;
+			counts.clear();
+			total = 0;
+		}
+		// Vercel overwrites this header. A missing or malformed address shares one bucket.
+		const forwarded = request.headers.get("x-forwarded-for")?.trim() ?? "";
+		const ip = isIP(forwarded) ? forwarded : "unknown";
+		const count = counts.get(ip) ?? 0;
+		if (count >= REQUESTS_PER_IP || total >= REQUESTS_PER_INSTANCE) {
+			return Math.ceil((windowEnd - now) / 1000);
+		}
+		counts.set(ip, count + 1);
+		total += 1;
+		return 0;
+	};
 }
 
-type ConsumeRequest = (
-	endpointId: string,
-	requestOrigin: AvatarRequestOrigin
-) => ReturnType<typeof consumeEmbeddedAvatarRequest>;
+export const limitRequest = createAvatarRateLimiter();
 
-export async function handleEmbeddedAvatarRequest(
+export function handleEmbeddedAvatarRequest(
 	request: Request,
-	context: RouteContext,
-	platformOrigin: string,
-	consumeRequest: ConsumeRequest
-): Promise<Response> {
-	const requestOrigin = resolveAvatarRequestOrigin(request, platformOrigin);
-	if (!requestOrigin) {
+	retryAfter = limitRequest(request)
+): Response {
+	if (retryAfter > 0) {
 		return Response.json(
 			{
-				code: "origin_required",
-				error: "Use an image with crossorigin from an approved origin.",
+				code: "burst_limit_exceeded",
+				error: "Too many requests. Try again shortly.",
 			},
-			{ headers: NO_STORE_HEADERS, status: 403 }
+			{
+				headers: { ...errorHeaders, "Retry-After": String(retryAfter) },
+				status: 429,
+			}
 		);
 	}
-
-	const { id } = await context.params;
-	if (request.url.length > MAX_REQUEST_URL_LENGTH) {
+	if (request.url.length > MAX_AVATAR_URL_LENGTH) {
 		return Response.json(
 			{ code: "invalid_request", error: "Image URL is too long." },
-			{ headers: NO_STORE_HEADERS, status: 414 }
+			{ headers: errorHeaders, status: 414 }
 		);
 	}
 	const options = parseEmbedAvatarQuery(new URL(request.url).searchParams);
 	if (!options) {
 		return Response.json(
 			{ code: "invalid_request", error: "Invalid avatar parameters." },
-			{ headers: NO_STORE_HEADERS, status: 422 }
+			{ headers: errorHeaders, status: 422 }
 		);
 	}
-
-	const consumed = await consumeRequest(id, requestOrigin);
-	if (!consumed.ok) {
-		return Response.json(
-			{ code: consumed.code, error: consumed.message },
-			{
-				headers: {
-					...NO_STORE_HEADERS,
-					...(consumed.retryAfter
-						? { "Retry-After": String(consumed.retryAfter) }
-						: {}),
-				},
-				status: consumed.status,
-			}
-		);
-	}
-	const svg = renderEmbeddedAvatar(options);
-
-	return new Response(svg, {
+	return new Response(renderEmbeddedAvatar(options), {
 		headers: {
-			...NO_STORE_HEADERS,
-			"Access-Control-Allow-Origin": requestOrigin.origin,
+			"Access-Control-Allow-Origin": "*",
+			"Cache-Control": "public, max-age=3600, s-maxage=86400",
 			"Content-Type": "image/svg+xml; charset=utf-8",
-			"RateLimit-Limit": String(consumed.limit),
-			"RateLimit-Remaining": String(
-				Math.max(0, consumed.limit - consumed.count)
-			),
-			"RateLimit-Reset": String(Math.ceil(consumed.resetAt.getTime() / 1000)),
-			Vary: "Origin",
 			"X-Content-Type-Options": "nosniff",
 		},
 		status: 200,

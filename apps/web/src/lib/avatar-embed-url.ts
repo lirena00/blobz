@@ -1,27 +1,19 @@
-import type {
-	AvatarFrame,
-	AvatarGenerationOptions,
-	AvatarVariant,
-} from "@blobz/avatar-core";
+import type { CreatorDefinition } from "./avatar-export";
 
-type EmbedUrlAppearance = AvatarGenerationOptions & {
-	readonly frame: AvatarFrame;
-	readonly name: string;
+type EmbedUrlAppearance = Pick<
+	CreatorDefinition,
+	"name" | "frame" | "variant" | "options" | "palette"
+> & {
 	readonly size: number;
-	readonly variant: AvatarVariant;
 };
 
 /** Build the public image URL from the same inputs as the local preview. */
 export function createEmbedAvatarUrl(
 	apiBaseUrl: string,
-	endpointId: string,
 	appearance: EmbedUrlAppearance
 ): URL {
 	const { frame, name, options, palette, size, variant } = appearance;
-	const url = new URL(
-		`/api/v1/avatars/${encodeURIComponent(endpointId)}`,
-		apiBaseUrl
-	);
+	const url = new URL("/api/v1/avatars", apiBaseUrl);
 	url.searchParams.set("name", name);
 	url.searchParams.set("variant", variant);
 	if (variant !== "orbes") {

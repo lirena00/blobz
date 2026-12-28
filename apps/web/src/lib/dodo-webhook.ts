@@ -1,11 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 
 import type { Database } from "@blobz/db";
 import {
 	apiCheckoutIntent,
-	apiEndpoint,
 	apiEntitlement,
-	apiUsagePeriod,
 	dodoWebhookEvent,
 } from "@blobz/db/schema/api";
 import { user } from "@blobz/db/schema/auth";
@@ -14,7 +12,6 @@ import { and, eq, sql } from "drizzle-orm";
 import {
 	type BillingCadence,
 	type DodoProductConfig,
-	getUsageWindow,
 	planForProduct,
 } from "./api-platform";
 
@@ -111,7 +108,7 @@ async function handleSuccessfulPayment(
 		await tx.execute(
 			sql`SELECT id FROM "user" WHERE id = ${accountId} FOR UPDATE`
 		);
-		const activated = await tx
+		await tx
 			.update(apiEntitlement)
 			.set({ status: "active", updatedAt: new Date() })
 			.where(
@@ -120,14 +117,7 @@ async function handleSuccessfulPayment(
 					eq(apiEntitlement.subscriptionId, subscriptionId),
 					eq(apiEntitlement.status, "pending_payment")
 				)
-			)
-			.returning({ userId: apiEntitlement.userId });
-		if (activated.length > 0) {
-			await tx
-				.insert(apiEndpoint)
-				.values({ id: randomUUID(), userId: accountId })
-				.onConflictDoNothing();
-		}
+			);
 	});
 }
 
@@ -138,6 +128,10 @@ export async function handleDodoWebhook(
 ): Promise<void> {
 	const event = asRecord(payload);
 	if (!event || typeof event.type !== "string") {
+		return;
+	}
+	// Direct supporter checkouts have no hosted API account or entitlement.
+	if (asRecord(asRecord(event.data)?.metadata)?.blobz_purpose === "support") {
 		return;
 	}
 	if (event.type === SUCCEEDED_PAYMENT) {
@@ -285,26 +279,6 @@ export async function handleDodoWebhook(
 		} else if (paymentPending) {
 			resolvedStatus = "pending_payment";
 		}
-		const oldWindow =
-			current?.periodStart && current.periodEnd
-				? getUsageWindow(
-						current.periodStart,
-						current.periodEnd,
-						current.cadence as BillingCadence,
-						eventAt
-					)
-				: null;
-		const oldPeriod = oldWindow
-			? await tx
-					.select()
-					.from(apiUsagePeriod)
-					.where(
-						and(
-							eq(apiUsagePeriod.userId, accountId),
-							eq(apiUsagePeriod.periodStart, oldWindow.start)
-						)
-					)
-			: [];
 		const samePeriod =
 			current?.periodStart?.getTime() === periodStart?.getTime();
 		const validIncomingPeriod = Boolean(
@@ -334,30 +308,6 @@ export async function handleDodoWebhook(
 			isStale || !applyProduct
 				? (current?.cadence as BillingCadence | undefined)
 				: plan?.cadence;
-		const nextWindow =
-			nextPeriodStart && nextPeriodEnd && nextCadence
-				? getUsageWindow(nextPeriodStart, nextPeriodEnd, nextCadence, eventAt)
-				: null;
-		const carriedUsage =
-			isRenewal || current?.subscriptionId !== subscriptionId
-				? 0
-				: (oldPeriod[0]?.requestCount ?? 0);
-		if (
-			advancePeriod &&
-			nextWindow &&
-			oldWindow?.start.getTime() !== nextWindow.start.getTime()
-		) {
-			await tx
-				.insert(apiUsagePeriod)
-				.values({
-					periodEnd: nextWindow.end,
-					periodStart: nextWindow.start,
-					requestCount: carriedUsage,
-					userId: accountId,
-				})
-				.onConflictDoNothing();
-		}
-
 		if (current) {
 			await tx
 				.update(apiEntitlement)
@@ -388,12 +338,6 @@ export async function handleDodoWebhook(
 				subscriptionId,
 				userId: accountId,
 			});
-		}
-		if (resolvedStatus === "active" && plan) {
-			await tx
-				.insert(apiEndpoint)
-				.values({ id: randomUUID(), userId: accountId })
-				.onConflictDoNothing();
 		}
 	});
 }

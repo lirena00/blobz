@@ -2,8 +2,6 @@ import { ZodError } from "zod";
 import { ENV } from "../env.server";
 import { auth } from "../services";
 
-import { ApiPlatformError } from "./api-platform";
-
 export class DashboardHttpError extends Error {
 	readonly status: number;
 	constructor(message: string, status: number) {
@@ -28,10 +26,7 @@ export async function requireDashboardUser(request: Request) {
 }
 
 export function dashboardError(error: unknown): Response {
-	if (
-		error instanceof DashboardHttpError ||
-		error instanceof ApiPlatformError
-	) {
+	if (error instanceof DashboardHttpError) {
 		return Response.json({ error: error.message }, { status: error.status });
 	}
 	if (error instanceof ZodError) {
