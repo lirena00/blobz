@@ -91,6 +91,36 @@
 	}
 }
 
+@media (max-width: 639px) and (max-height: 760px) {
+	.hero {
+		padding-top: 10rem;
+	}
+
+	.sponsorRow {
+		margin-bottom: 0.75rem;
+	}
+
+	.description {
+		margin-top: 0.75rem;
+		line-height: 1.25rem;
+	}
+
+	.actions,
+	.install {
+		margin-top: 1.25rem;
+	}
+}
+
+@media (max-width: 639px) and (max-height: 655px) {
+	.hero {
+		padding-top: 9rem;
+	}
+
+	.install {
+		margin-top: 1rem;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.sticker,
 	.stickerName {

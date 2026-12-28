@@ -12,6 +12,7 @@ import type { ComponentProps } from "react";
 import { OpenAPIPage } from "@/components/api-page";
 
 import { getMDXComponents } from "@/components/mdx";
+import { SponsorCard } from "@/components/sponsor-card";
 import {
 	getPageImageUrl,
 	getPageMarkdownUrl,
@@ -77,6 +78,7 @@ export default async function DocumentationPage({
 	}
 
 	const isGallery = page.url === "/docs/components";
+	const sponsor = page.data.toc.length > 0 ? <SponsorCard /> : undefined;
 	const Content = page.data.body;
 	const markdownUrl = getPageMarkdownUrl(page).url;
 	const components = getMDXComponents({
@@ -92,8 +94,11 @@ export default async function DocumentationPage({
 			className={isGallery ? "gap-5 xl:pt-6" : "gap-3 xl:pt-10"}
 			footer={{ enabled: !isGallery }}
 			full={page.data.full}
-			tableOfContent={{ container: { className: "pt-10" } }}
-			tableOfContentPopover={isGallery ? { enabled: false } : undefined}
+			tableOfContent={{ container: { className: "pt-10" }, footer: sponsor }}
+			tableOfContentPopover={{
+				enabled: !isGallery && !!sponsor,
+				footer: sponsor,
+			}}
 			toc={page.data.toc}
 		>
 			<div

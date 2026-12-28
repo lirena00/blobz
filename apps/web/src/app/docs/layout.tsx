@@ -1,7 +1,6 @@
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { SponsorCard } from "@/components/sponsor-card";
 import { docsLayoutOptions } from "@/lib/docs-layout";
 import { source } from "@/lib/source";
 
@@ -33,7 +32,6 @@ export default function DocumentationLayout({
 			}}
 			sidebar={{
 				className: "bg-fd-background pt-4",
-				footer: <SponsorCard compact />,
 			}}
 			tree={source.getPageTree()}
 		>

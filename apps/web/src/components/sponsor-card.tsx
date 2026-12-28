@@ -1,32 +1,12 @@
-import { ArrowUpRight } from "lucide-react";
-import { SiteAvatar as Avatar } from "@/components/site-variant";
+import { SponsorTape } from "./landing/sponsor-tape";
+import { SponsorLink, SponsorSlots } from "./sponsor-slots";
 
-import { SPONSOR_URL } from "@/lib/site";
-
-import styles from "./sponsor-card.module.css";
-
-interface SponsorCardProps {
-	readonly compact?: boolean;
-}
-
-export function SponsorCard({ compact = false }: SponsorCardProps) {
+export function SponsorCard() {
 	return (
-		<a
-			className={compact ? `${styles.card} ${styles.compact}` : styles.card}
-			href={SPONSOR_URL}
-			rel="noopener noreferrer"
-			target="_blank"
-		>
-			<span className={styles.header}>
-				<span>Sponsors</span>
-				<ArrowUpRight aria-hidden="true" className={styles.arrow} />
-			</span>
-			<span className={styles.invite}>
-				<span className={styles.avatar}>
-					<Avatar alt="" name="future-blobz-sponsor" size={38} />
-				</span>
-				<span>You can be here, with a Blobz beside your name.</span>
-			</span>
-		</a>
+		<div className="mt-3 flex w-full max-w-64 shrink-0 flex-col items-start gap-1 border-t pt-4 pb-3 xl:pb-20">
+			<SponsorSlots />
+			<SponsorLink />
+			<SponsorTape compact />
+		</div>
 	);
 }
