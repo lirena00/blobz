@@ -22,7 +22,7 @@ export function GET() {
 	const index = [
 		"# Blobz",
 		"",
-		"> Blobz is an open-source identity toolkit. Render deterministic SVG avatars with a variant and semantic options. React, shadcn and the framework-free renderer work locally. The paid API serves browser images from approved origins.",
+		"> Blobz is an open-source identity toolkit. Render deterministic SVG avatars with a variant and semantic options. React, shadcn and the framework-free renderer work locally. The free public API serves SVG images from a URL.",
 		"",
 		"## Agent skills",
 		"",
@@ -55,9 +55,8 @@ export function GET() {
 		"",
 		`- [All documentation](${new URL("/llms-full.txt", SITE_URL)}): All guides and examples in one file.`,
 		"- [Framework-free SVG engine](https://www.npmjs.com/package/@blobz/avatar-core): Generate SVG markup without React.",
-		`- [Playground](${new URL("/create", SITE_URL)}): Generate, customize and export avatars.`,
+		`- [Playground](${new URL("/create", SITE_URL)}): Generate, customize and export avatars or copy an image URL from Code → URL.`,
 		`- [shadcn registry](${new URL("/r/registry.json", SITE_URL)}): Installable items and dependencies.`,
-		`- [Dashboard](${new URL("/dashboard", SITE_URL)}): Manage the hosted endpoint, origins and usage.`,
 		""
 	);
 

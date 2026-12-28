@@ -63,7 +63,7 @@ export async function docsMarkdown(markdown: string): Promise<string> {
 		)
 		.replace(TYPE_TABLE, "```ts\n$1\n```")
 		.replace(DOCS_IMAGE, "```tsx\n$1\n```")
-		.replaceAll("](/dashboard)", `](${new URL("/dashboard", SITE_URL)})`);
+		.replaceAll("](/create)", `](${new URL("/create", SITE_URL)})`);
 
 	const examples = await Promise.all(
 		Array.from(markdown.matchAll(PREVIEW), async ([preview, name]) => {

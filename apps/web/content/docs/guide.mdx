@@ -1,5 +1,5 @@
 ---
-lastUpdated: "2026-12-27"
+lastUpdated: "2026-12-28"
 title: Getting started
 description: Choose a stable seed, select an avatar style, and customize it across any integration.
 ---
@@ -9,7 +9,7 @@ description: Choose a stable seed, select an avatar style, and customize it acro
 - [React](/docs/react/installation) for local rendering in your own UI.
 - [shadcn components](/docs/components) for editable avatar fallbacks, groups, account menus, profile cards, chats and more.
 - [Avatar Core](/docs/core) for SVG generation outside React.
-- [Hosted API](/docs/api/quickstart) for a paid browser image endpoint.
+- [Hosted API](/docs/api/quickstart) for a public SVG image URL.
 
 ## 2. Use a stable name and select a variant
 
@@ -54,7 +54,7 @@ The `options` object is the recommended way to pin traits. All other traits are 
 
 ## 4. Keep the user's identity
 
-Use the studio’s Code dialog to copy the JSON configuration, or download SVG/PNG. Save the name, selected variant, frame, palette (if explicit) and semantic options. You do not need to store the SVG for normal deterministic rendering. If an exact appearance must survive future renderer changes, keep a copy of the SVG or pin the renderer version.
+Use the playground’s Code dialog to copy the public URL or JSON configuration, or download SVG/PNG. Save the name, selected variant, frame, palette (if explicit) and semantic options. You do not need to store the SVG for normal deterministic rendering. If an exact appearance must survive future renderer changes, keep a copy of the SVG or pin the renderer version.
 
 Preserve existing profile photos and use generated avatars as their fallback. Verify the loading, failed and missing-photo states.
 

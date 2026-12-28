@@ -31,7 +31,7 @@ Explicitly selecting a variant uses its native name-seeded colors by default. Ov
 | Put avatars in a React app | [`@blobz/react`](https://www.npmjs.com/package/@blobz/react) |
 | Generate SVG without React | [`@blobz/avatar-core`](https://www.npmjs.com/package/@blobz/avatar-core) |
 | Design and export avatars | [Playground](https://blobz.lirena.in/create) |
-| Serve avatar images by URL | [Optional paid hosted API](./docs/hosted-api.md) |
+| Serve avatar images by URL | [Free hosted API](./docs/hosted-api.md) |
 
 The registry and local packages are **free and MIT-licensed**. They work without an account, API key, subscription or network request.
 
@@ -128,7 +128,7 @@ bun install
 bun run dev:web
 ```
 
-The site runs at `http://localhost:3001`. The playground and docs are available without an account. Dashboard and hosted API work require the services in [`apps/web/.env.schema`](./apps/web/.env.schema); see [CONTRIBUTING.md](./CONTRIBUTING.md) for setup.
+The site runs at `http://localhost:3001`. The playground and docs are available without an account. The public avatar API runs locally without a database or payment provider. Existing subscription management uses the services in [`apps/web/.env.schema`](./apps/web/.env.schema); see [CONTRIBUTING.md](./CONTRIBUTING.md) for setup.
 
 ## License
 

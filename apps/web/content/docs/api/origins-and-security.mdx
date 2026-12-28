@@ -1,52 +1,21 @@
 ---
-lastUpdated: "2026-10-12"
-title: Origins and security
-description: Understand the browser allowlist, public endpoint model, privacy limits, and safe operational practices.
+lastUpdated: "2026-12-28"
+title: Origins and privacy
+description: Use public avatars across domains and choose a safe seed.
 ---
 
-## Exact-origin allowlist
+## Embedding across domains
 
-Each account can approve five origins total. Valid examples:
+Websites can embed an avatar with a plain image tag. The API accepts requests with or without an `Origin` header and sends `Access-Control-Allow-Origin: *` for anonymous requests. For a canvas or cross-origin fetch, use anonymous requests without credentials.
 
-```text
-https://example.com
-https://app.example.com
-https://app.example.com:8443
-http://localhost:3000
-http://127.0.0.1:3001
-```
-
-Invalid examples:
-
-```text
-http://example.com          # production HTTP
-https://*.example.com       # wildcard
-https://example.com/path    # path included
-https://user@example.com    # credentials included
-null                        # opaque origin
-```
-
-Subdomains and ports are different origins. Approving `https://example.com` does not approve `https://app.example.com` or `https://example.com:8443`.
-
-## What the check protects
-
-Cross-origin requests require `Origin`, which the route validates before counting usage. The configured Blobz deployment is trusted automatically for same-origin requests from its API playground. Every successful response returns the resolved origin in `Access-Control-Allow-Origin`. This blocks ordinary browser pages on other origins from embedding the image successfully.
-
-## What it does not protect
-
-`Origin` is a browser control, not a secret credential. A non-browser HTTP client can send any `Origin` value and consume an account's allowance if it knows the public endpoint URL.
-
-- Treat the endpoint ID as public.
-- Do not use the endpoint for authorization or private images.
-- Rotate or revoke an endpoint through operator support if it is abused.
-- Use short-lived server-signed URLs in a different architecture if strong caller authentication is required.
-
-`Referer` is intentionally not used as authentication because browsers and site policies may omit it.
+Blobz can block a website that abuses the API. It uses the `Origin` header, or the origin of the referring page when that header is absent. The traffic totals store the scheme, host and port without the page path or query. Requests with neither source are grouped as unknown. These headers can be omitted or forged, so they provide a signal for abuse prevention.
 
 ## Seed privacy
 
-The `name` is part of the URL and can appear in browser history, analytics, proxies, CDN logs, server logs, and copied markup. Do not place private email addresses or sensitive identifiers there unless that exposure is acceptable. An opaque stable user ID produces the same deterministic behavior with less personal data in URLs.
+The seed appears in the URL and may appear in browser history, copied markup, analytics and infrastructure logs. Use an opaque stable ID in place of an email address, secret or private identifier. Anyone who knows the URL can request the image.
 
 ## Caching
 
-Successful images currently return `Cache-Control: no-store`. Every served network request reaches the quota transaction. Browser or service-worker behavior outside that contract should not be relied on to reduce usage.
+With traffic monitoring enabled, the API sends `Cache-Control: no-store` so every request can be checked against the block list. On self-hosted installations without monitoring, successful SVGs can be cached for one hour by browsers and one day by shared caches. Errors always use `no-store`.
+
+See [limits and errors](/docs/api/limits-and-errors) for retry guidance.
