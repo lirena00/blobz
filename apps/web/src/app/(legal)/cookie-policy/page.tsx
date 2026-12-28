@@ -36,7 +36,7 @@ export default function CookiePolicyPage() {
 					When you sign in, authentication cookies keep your session working and
 					help protect account access. These are necessary for the dashboard and
 					cannot be switched off in Blobz while staying signed in. The free
-					avatar toolkit does not require a Blobz account.
+					avatar toolkit and public API work without an account.
 				</p>
 			</LegalSection>
 			<LegalSection id="preferences" title="Preferences">
@@ -55,9 +55,9 @@ export default function CookiePolicyPage() {
 			</LegalSection>
 			<LegalSection id="third-parties" title="Third-party checkout">
 				<p>
-					If you choose a paid plan, checkout takes place with Dodo Payments.
-					That service may use its own cookies or similar technologies under its
-					policies. You can review those details on the checkout page.
+					If you choose a supporter plan, checkout takes place with Dodo
+					Payments. That service may use its own cookies or similar technologies
+					under its policies. You can review those details on the checkout page.
 				</p>
 			</LegalSection>
 			<LegalSection id="controls" title="Your controls">
