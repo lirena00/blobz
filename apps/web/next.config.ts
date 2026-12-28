@@ -6,7 +6,9 @@ const withVarlock = varlockNextConfigPlugin();
 const withMDX = createMDX();
 
 const nextConfig: NextConfig = {
-	allowedDevOrigins: ["equation-straw-bamboo.ngrok-free.dev"],
+	images: {
+		unoptimized: true,
+	},
 	experimental: {
 		agentUpgrade: "security",
 	},
