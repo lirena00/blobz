@@ -1,0 +1,46 @@
+.trail {
+	position: fixed;
+	z-index: 100;
+	width: 4rem;
+	height: 4rem;
+	pointer-events: none;
+	filter: drop-shadow(0 0 2px rgb(0 0 0 / 50%));
+	translate: -50% -50%;
+}
+
+.trail::before,
+.trail::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+	background: linear-gradient(
+		90deg,
+		var(--github-star),
+		var(--sticker-edge) 12%,
+		transparent 48% 52%,
+		var(--sticker-edge) 88%,
+		var(--github-star)
+	);
+	clip-path: polygon(
+		0 50%,
+		6% 46%,
+		43% 50%,
+		6% 54%,
+		0 50%,
+		100% 50%,
+		94% 54%,
+		57% 50%,
+		94% 46%,
+		100% 50%
+	);
+}
+
+.trail::after {
+	transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.trail {
+		display: none;
+	}
+}

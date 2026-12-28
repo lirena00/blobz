@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ClickTrail } from "@/components/landing/click-trail";
 import { IdentitySurfaces } from "@/components/landing/identity-surfaces";
 import { LandingNameProvider } from "@/components/landing/landing-name";
 import { PersonalizedHero } from "@/components/landing/personalized-hero";
@@ -44,6 +45,7 @@ const FOOTER_BLOBZ = [
 export default function Home() {
 	return (
 		<>
+			<ClickTrail />
 			<main className="overflow-clip">
 				<LandingNameProvider>
 					<PersonalizedHero />

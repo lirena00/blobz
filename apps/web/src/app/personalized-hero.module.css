@@ -42,6 +42,22 @@
 	}
 }
 
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (
+		pointer: fine
+	) {
+	.actions svg {
+		transition: transform 180ms var(--ease-out);
+	}
+
+	.actions a:first-child:hover svg {
+		transform: translateX(3px);
+	}
+
+	.actions a:last-child:hover svg {
+		transform: rotate(-8deg);
+	}
+}
+
 @media (hover: none) {
 	.sticker:active .stickerName {
 		opacity: 1;

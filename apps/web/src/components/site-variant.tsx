@@ -14,6 +14,7 @@ import {
 	useState,
 } from "react";
 import { AvatarArtVariantProvider } from "@/components/ui/avatar";
+import { VariantHint } from "./landing/variant-hint";
 import styles from "./site-variant.module.css";
 
 const VARIANTS = {
@@ -97,6 +98,7 @@ export function VariantSwitcher({
 	readonly floating?: boolean;
 }) {
 	const { variant, setVariant } = useSiteVariant();
+	const pathname = usePathname();
 	const id = useId();
 	const handleChange = useCallback(
 		(event: ChangeEvent<HTMLInputElement>) => {
@@ -113,6 +115,7 @@ export function VariantSwitcher({
 	return (
 		<fieldset className={floating ? styles.floating : styles.inline}>
 			<legend className="sr-only">Avatar variant</legend>
+			{floating && pathname === "/" ? <VariantHint /> : null}
 			<div className={styles.pill} data-variant={variant}>
 				{AVATAR_VARIANTS.map((item) => (
 					<label className={styles.option} key={item}>
