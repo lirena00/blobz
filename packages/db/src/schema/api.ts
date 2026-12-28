@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+	bigint,
 	boolean,
 	index,
 	integer,
@@ -11,6 +12,18 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { user } from "./auth";
+
+export const avatarTraffic = pgTable("avatar_traffic", {
+	blocked: boolean("blocked").default(false).notNull(),
+	blockedRequests: bigint("blocked_requests", { mode: "number" })
+		.default(0)
+		.notNull(),
+	lastSeen: timestamp("last_seen", { withTimezone: true })
+		.defaultNow()
+		.notNull(),
+	origin: text("origin").primaryKey(),
+	requests: bigint("requests", { mode: "number" }).default(0).notNull(),
+});
 
 export const apiEntitlement = pgTable("api_entitlement", {
 	cadence: text("cadence").default("monthly").notNull(),
