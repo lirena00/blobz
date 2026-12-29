@@ -1,30 +1,34 @@
 import type { CreatorDefinition } from "./avatar-export";
 
-type EmbedUrlAppearance = Pick<
+type UrlAppearance = Pick<
 	CreatorDefinition,
 	"name" | "frame" | "variant" | "options" | "palette"
-> & {
-	readonly size: number;
-};
+>;
+
+export function avatarSearchParams(appearance: UrlAppearance): URLSearchParams {
+	const { frame, name, options, palette, variant } = appearance;
+	const url = new URLSearchParams();
+	url.set("name", name);
+	url.set("variant", variant);
+	if (variant !== "orbes") {
+		url.set("frame", frame);
+	}
+	if (palette) {
+		url.set("palette", palette.join(","));
+	}
+	if (options) {
+		url.set("options", JSON.stringify(options));
+	}
+	return url;
+}
 
 /** Build the public image URL from the same inputs as the local preview. */
 export function createEmbedAvatarUrl(
 	apiBaseUrl: string,
-	appearance: EmbedUrlAppearance
+	appearance: UrlAppearance & { readonly size: number }
 ): URL {
-	const { frame, name, options, palette, size, variant } = appearance;
 	const url = new URL("/api/v1/avatars", apiBaseUrl);
-	url.searchParams.set("name", name);
-	url.searchParams.set("variant", variant);
-	if (variant !== "orbes") {
-		url.searchParams.set("frame", frame);
-	}
-	if (palette) {
-		url.searchParams.set("palette", palette.join(","));
-	}
-	if (options) {
-		url.searchParams.set("options", JSON.stringify(options));
-	}
-	url.searchParams.set("size", String(size));
+	url.search = avatarSearchParams(appearance).toString();
+	url.searchParams.set("size", String(appearance.size));
 	return url;
 }

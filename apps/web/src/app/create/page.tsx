@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { SiteFooter } from "@/components/site-footer";
+import { parsePlaygroundQuery } from "@/lib/avatar-embed";
 import { BlobzCreator } from "./blobz-creator";
 
 export const metadata: Metadata = {
@@ -24,10 +25,15 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function CreatePage() {
+export default async function CreatePage({
+	searchParams,
+}: {
+	readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+	const initial = parsePlaygroundQuery(await searchParams);
 	return (
 		<>
-			<BlobzCreator />
+			<BlobzCreator initial={initial} />
 			<SiteFooter />
 		</>
 	);

@@ -7,9 +7,85 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { DEFAULT_HOME_NAME } from "@/components/landing/landing-name";
 import { SiteVariantProvider } from "@/components/site-variant";
+import { parsePlaygroundQuery } from "@/lib/avatar-embed";
 import { BlobzCreator } from "./blobz-creator";
 
 const HEX_COLOR = /#[0-9a-f]{6}/i;
+
+test("Share copies the current Playground URL and restores the editable preview", async () => {
+	const container = document.createElement("div");
+	document.body.append(container);
+	const originalUrl = window.location.href;
+	const root = createRoot(container);
+	const render = async (initial?: ReturnType<typeof parsePlaygroundQuery>) => {
+		await act(() =>
+			root.render(
+				<PathnameContext.Provider value="/create">
+					<SiteVariantProvider>
+						<BlobzCreator initial={initial} key={window.location.search} />
+					</SiteVariantProvider>
+				</PathnameContext.Provider>
+			)
+		);
+	};
+	const click = async (label: string) => {
+		const button = Array.from(container.querySelectorAll("button")).find(
+			(item) => !item.closest("[hidden]") && item.textContent?.trim() === label
+		);
+		expect(button).toBeDefined();
+		await act(() => button?.click());
+	};
+	const preview = () =>
+		container
+			.querySelector(".blobz-builder:not([hidden]) .blobz-builder__preview img")
+			?.getAttribute("src");
+	try {
+		window.history.replaceState(null, "", "/create");
+		await render();
+		const verifyVariant = async (variant: string) => {
+			const radio = container.querySelector<HTMLInputElement>(
+				`input[value="${variant}"]`
+			);
+			await act(() => radio?.click());
+			if (variant === "concentrix") {
+				await act(() =>
+					container
+						.querySelector<HTMLButtonElement>(
+							'[aria-label="Use Orchid palette"]'
+						)
+						?.click()
+				);
+			}
+			await click("Build my own");
+			const beforeRandomize = window.location.href;
+			await click("Randomize");
+			expect(window.location.href).not.toBe(beforeRandomize);
+			const before = preview();
+			expect(before).toBeTruthy();
+			const params = new URLSearchParams(window.location.search);
+			expect(params.get("variant")).toBe(variant);
+			expect(params.get("mode")).toBe("custom");
+			await click("Share");
+			expect(await navigator.clipboard.readText()).toBe(window.location.href);
+			await render(parsePlaygroundQuery(Object.fromEntries(params)));
+			expect(preview()).toBe(before);
+			expect(
+				container
+					.querySelector(".blobz-builder[data-mode='custom']")
+					?.closest("[hidden]")
+			).toBeNull();
+			await click("From name");
+		};
+		await verifyVariant("blobz");
+		await verifyVariant("concentrix");
+		await verifyVariant("orbes");
+		await verifyVariant("yarnz");
+	} finally {
+		await act(() => root.unmount());
+		window.history.replaceState(null, "", originalUrl);
+		container.remove();
+	}
+}, 15_000);
 
 test("playground keeps one inline switcher and variant-specific drafts", async () => {
 	const container = document.createElement("div");
