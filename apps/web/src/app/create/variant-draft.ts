@@ -142,11 +142,12 @@ export const createOrbesDraft = (
 
 export function useVariantDraft<Options>(
 	createDraft: (appearance: Appearance) => ManualDraft<Options>,
-	appearance: Appearance
+	appearance: Appearance,
+	initial?: ManualDraft<Options>
 ) {
 	const [draft, setDraft] = useState<VariantDraft<Options>>({
-		manual: null,
-		mode: "generated",
+		manual: initial ?? null,
+		mode: initial ? "custom" : "generated",
 	});
 	const changeMode = useCallback(
 		(mode: CreationMode) => {

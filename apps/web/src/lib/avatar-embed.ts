@@ -15,22 +15,31 @@ const HEX_COLOR = z
 	.regex(/^#?[0-9a-fA-F]{6}$/)
 	.transform((color) => `#${color.replace("#", "").toLowerCase()}`);
 const BACKGROUND_COLOR = z.union([HEX_COLOR, z.enum(["transparent", "none"])]);
-const AVATAR_QUERY = z.strictObject({
+const APPEARANCE_QUERY = z.strictObject({
 	frame: z.enum(["circle", "rounded", "square"]).optional(),
-	name: z.string().trim().min(1).max(256),
 	options: z.string().optional(),
 	palette: z
 		.string()
 		.transform((value) => value.split(","))
 		.pipe(z.tuple([BACKGROUND_COLOR, HEX_COLOR]))
 		.optional(),
+	variant: z.enum(AVATAR_VARIANTS).optional(),
+});
+const AVATAR_QUERY = APPEARANCE_QUERY.extend({
+	name: z.string().trim().min(1).max(256),
 	size: z
 		.string()
 		.regex(/^\d{1,4}$/)
 		.transform(Number)
 		.pipe(z.number().int().min(16).max(1024))
 		.optional(),
-	variant: z.enum(AVATAR_VARIANTS).optional(),
+});
+
+const PLAYGROUND_QUERY = APPEARANCE_QUERY.extend({
+	mode: z.enum(["generated", "custom"]),
+	name: z.string(),
+	seed: z.string().optional(),
+	variant: z.enum(AVATAR_VARIANTS),
 });
 
 export type EmbedAvatarOptions = AvatarGenerationOptions & {
@@ -86,23 +95,9 @@ function resolveEmbedQuery(query: AvatarQuery): EmbedAvatarOptions {
 	return withSemanticOptions(appearance, variant, overrides);
 }
 
-export function parseEmbedAvatarQuery(
-	searchParams: URLSearchParams
-): EmbedAvatarOptions | null {
-	const seen = new Set<string>();
-	for (const name of searchParams.keys()) {
-		if (seen.has(name)) {
-			return null;
-		}
-		seen.add(name);
-	}
-	const parsed = AVATAR_QUERY.safeParse(Object.fromEntries(searchParams));
-	if (!parsed.success) {
-		return null;
-	}
-
+function parseAppearance(query: AvatarQuery): EmbedAvatarOptions | null {
 	try {
-		return resolveEmbedQuery(parsed.data);
+		return resolveEmbedQuery(query);
 	} catch (error) {
 		if (
 			error instanceof SyntaxError ||
@@ -113,6 +108,30 @@ export function parseEmbedAvatarQuery(
 		}
 		throw error;
 	}
+}
+
+export function parseEmbedAvatarQuery(
+	searchParams: URLSearchParams
+): EmbedAvatarOptions | null {
+	const entries = Object.fromEntries(searchParams);
+	if (Object.keys(entries).length !== searchParams.size) {
+		return null;
+	}
+	const parsed = AVATAR_QUERY.safeParse(entries);
+	return parsed.success ? parseAppearance(parsed.data) : null;
+}
+
+export function parsePlaygroundQuery(params: Record<string, unknown>) {
+	const parsed = PLAYGROUND_QUERY.safeParse(params);
+	if (!parsed.success) {
+		return null;
+	}
+	const { mode, seed, ...query } = parsed.data;
+	const avatar = parseAppearance(query);
+	if (!avatar || (mode === "custom" && !avatar.options)) {
+		return null;
+	}
+	return { avatar, mode, name: seed ?? avatar.name };
 }
 
 export function renderEmbeddedAvatar(options: EmbedAvatarOptions): string {
